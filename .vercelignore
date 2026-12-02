@@ -1,0 +1,7 @@
+# Internal notes and database files: not part of the public site
+design.md
+withdraw.md
+supabase/
+.claude/
+.vscode/
+.env*

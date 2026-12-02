@@ -14,3 +14,9 @@ desktop.ini
 .vscode/
 .idea/
 *.log
+
+# Vercel
+.vercel/
+
+.vercel
+.env*
