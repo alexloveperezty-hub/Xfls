@@ -45,6 +45,8 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/><path d="M19 20a3 3 0 0 1-3 2h-3"/></symbol>
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M12 21 8 9l4-6 4 6z"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z"/><path d="M5 19h14"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
   </svg>
 
@@ -268,7 +270,7 @@
         </div>
 
         <div class="plans tiers">
-          <article class="plan">
+          <article class="plan tier tier-bronze">
             <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-dot"/></svg></div><span class="pill">Trading</span></div>
             <h3>Bronze</h3>
             <div class="price-row"><span class="price">$1,000</span></div>
@@ -280,7 +282,7 @@
             <a href="subscribe.html?plan=bronze&amp;period=once" data-plan="bronze" class="btn btn-ghost btn-block">Fund plan</a>
           </article>
 
-          <article class="plan">
+          <article class="plan tier tier-silver">
             <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-trend"/></svg></div><span class="pill">Trading</span></div>
             <h3>Silver</h3>
             <div class="price-row"><span class="price">$5,000</span></div>
@@ -292,7 +294,7 @@
             <a href="subscribe.html?plan=silver&amp;period=once" data-plan="silver" class="btn btn-ghost btn-block">Fund plan</a>
           </article>
 
-          <article class="plan featured">
+          <article class="plan tier tier-gold">
             <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-layers"/></svg></div><span class="pill">Trading</span></div>
             <h3>Gold</h3>
             <div class="price-row"><span class="price">$10,000</span></div>
@@ -302,34 +304,42 @@
               <li><svg class="i"><use href="#i-check"/></svg>Leverage up to 1:500</li>
               <li><svg class="i"><use href="#i-check"/></svg>Spreads from 0.8 pips</li>
             </ul>
-            <a href="subscribe.html?plan=gold&amp;period=once" data-plan="gold" class="btn btn-primary btn-block">Fund plan</a>
+            <a href="subscribe.html?plan=gold&amp;period=once" data-plan="gold" class="btn btn-ghost btn-block">Fund plan</a>
           </article>
 
-          <article class="plan wide dark-tier">
+          <article class="plan wide tier-premium">
             <div class="wide-main">
-              <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-building"/></svg></div><span class="pill">Trading</span></div>
+              <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-gem"/></svg></div><span class="pill">Trading</span></div>
               <h3>Premium</h3>
               <div class="price-row"><span class="price">$50,000</span></div>
               <a href="subscribe.html?plan=premium&amp;period=once" data-plan="premium" class="btn btn-ghost btn-block">Fund plan</a>
             </div>
-            <ul>
+            <div class="wide-side">
+              <span class="tier-glow" aria-hidden="true"></span>
+              <svg class="tier-emblem" aria-hidden="true"><use href="#i-gem"/></svg>
+              <ul>
               <li><svg class="i"><use href="#i-check"/></svg>500+ pairs</li>
               <li><svg class="i"><use href="#i-check"/></svg>No swap fees</li>
               <li><svg class="i"><use href="#i-check"/></svg>Leverage up to 1:500</li>
               <li><svg class="i"><use href="#i-check"/></svg>Spreads from 0.3 pips</li>
-            </ul>
+              </ul>
+            </div>
           </article>
 
-          <article class="plan wide dark-tier">
+          <article class="plan wide tier-vip">
             <div class="wide-main">
-              <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-infinity"/></svg></div><span class="pill">Trading</span></div>
+              <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-crown"/></svg></div><span class="pill">Trading</span></div>
               <h3>VIP Trading Ultimate</h3>
               <div class="price-row"><span class="price">$150,000</span></div>
               <a href="subscribe.html?plan=vip&amp;period=once" data-plan="vip" class="btn btn-ghost btn-block">Fund plan</a>
             </div>
-            <ul>
+            <div class="wide-side">
+              <span class="tier-glow" aria-hidden="true"></span>
+              <svg class="tier-emblem" aria-hidden="true"><use href="#i-crown"/></svg>
+              <ul>
               <li><svg class="i"><use href="#i-check"/></svg>Everything in Premium</li>
-            </ul>
+              </ul>
+            </div>
           </article>
         </div>
 
