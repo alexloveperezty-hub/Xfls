@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" data-banner="demo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo trading — Bullcrest Trade</title>
+  <meta name="description" content="Practice trading and copy trading with virtual money." />
+  <meta name="robots" content="noindex" />
+  <script src="js/test-banner.js"></script>
+  <script>try { const t = localStorage.getItem("bt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#141d30" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="acct-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="bt-mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 2 28 6v9c0 7.5-5.2 12.6-12 15C9.2 27.6 4 22.5 4 15V6zM12.6 12h6.8l-1 8.4L16 22.8l-2.4-2.4zM11.6 13.6C8.2 13.4 6 10.8 6 6.6c1.6 2.7 3.4 4 5.6 4.2zM20.4 13.6c3.4-.2 5.6-2.8 5.6-7-1.6 2.7-3.4 4-5.6 4.2z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="Bullcrest Trade home"><svg class="logo-mark" aria-hidden="true"><use href="#bt-mark"/></svg><span class="logo-word">BULLCREST<b>TRADE</b></span></a>
+      <div class="nav-cta">
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+          <svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg>
+        </button>
+        <a href="index.html" class="btn btn-ghost auth-back">Back to site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="acct-main tr-main">
+    <div class="acct container">
+      <p id="trLoading" class="muted">Loading your practice account…</p>
+      <div id="trBody" hidden>
+        <div class="acct-head">
+          <div>
+            <span class="eyebrow">Practice account · virtual money</span>
+            <h1>Demo trading</h1>
+          </div>
+          <div class="tr-head-actions">
+            <a href="account.html" class="btn btn-ghost">Account</a>
+          </div>
+        </div>
+
+        <div class="tr-summary">
+          <div><span>Balance</span><strong id="sBalance" class="mono">—</strong></div>
+          <div><span>Equity</span><strong id="sEquity" class="mono">—</strong></div>
+          <div><span>Open P&amp;L</span><strong id="sOpen" class="mono">—</strong></div>
+          <div><span>Margin used</span><strong id="sUsed" class="mono">—</strong></div>
+          <div><span>Free margin</span><strong id="sFree" class="mono">—</strong></div>
+          <div><span>Total P&amp;L</span><strong id="sTotal" class="mono">—</strong></div>
+        </div>
+
+        <p id="trFrozen" class="form-msg error" hidden></p>
+        <p id="trUnfunded" class="form-msg tr-unfunded" hidden></p>
+        <div id="trNotes" class="tr-notes" role="status" aria-live="polite"></div>
+
+        <div class="tr-tabs" id="trTabs" role="tablist">
+          <button type="button" role="tab" data-tab="tabTrade" aria-selected="true">Trade</button>
+          <button type="button" role="tab" data-tab="tabCopy" aria-selected="false">Copy traders</button>
+          <button type="button" role="tab" data-tab="tabHistory" aria-selected="false">History</button>
+          <button type="button" role="tab" data-tab="tabWithdraw" aria-selected="false">Withdraw</button>
+        </div>
+
+        <section class="tr-panel" id="tabTrade">
+          <div class="tr-grid">
+            <div class="acct-card tr-list">
+              <div class="filters tr-filters" id="trFilters">
+                <button class="chip active" data-f="all">All</button>
+                <button class="chip" data-f="forex">Forex</button>
+                <button class="chip" data-f="crypto">Crypto</button>
+                <button class="chip" data-f="metals">Metals</button>
+                <button class="chip" data-f="indices">Indices</button>
+                <button class="chip" data-f="energy">Energy</button>
+              </div>
+              <input class="search" id="trSearch" type="search" placeholder="Search markets…" aria-label="Search markets" />
+              <div class="tr-markets" id="trMarkets"></div>
+            </div>
+
+            <form class="acct-card tr-ticket" id="tkForm" novalidate>
+              <h2>New order</h2>
+              <p class="acct-plan" id="tkName">—</p>
+              <div class="tk-quotes">
+                <div><span>Sell (bid)</span><strong id="tkBid" class="mono down">—</strong></div>
+                <div><span>Buy (ask)</span><strong id="tkAsk" class="mono up">—</strong></div>
+              </div>
+              <div class="tk-side" id="tkSide">
+                <button type="button" data-side="buy" class="on">Buy</button>
+                <button type="button" data-side="sell">Sell</button>
+              </div>
+              <div class="field">
+                <label for="tkMargin">Margin (USD) · leverage <span id="tkLev">—</span></label>
+                <input id="tkMargin" type="number" min="1" step="50" value="500" inputmode="decimal" />
+                <p class="field-hint" id="tkExposure"></p>
+              </div>
+              <div class="tk-row">
+                <div class="field"><label for="tkSl">Stop loss</label><input id="tkSl" type="number" step="any" inputmode="decimal" /></div>
+                <div class="field"><label for="tkTp">Take profit</label><input id="tkTp" type="number" step="any" inputmode="decimal" /></div>
+              </div>
+              <button type="submit" id="tkGo" class="btn btn-block tk-buy">Place buy</button>
+              <p class="muted small">Optional stop loss and take profit close the trade automatically. If equity drops to half your margin in use, all positions are closed (stop out).</p>
+            </form>
+          </div>
+
+          <div class="acct-card tr-table-card">
+            <h2>Open positions (<span id="posCount">0</span>)</h2>
+            <div class="tr-table-wrap">
+              <table class="tr-table">
+                <thead><tr><th>Market</th><th>Side</th><th>Margin</th><th>Entry</th><th>Price</th><th>SL / TP</th><th>P&amp;L</th><th></th></tr></thead>
+                <tbody id="posBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tr-panel" id="tabCopy" hidden>
+          <p class="muted tr-intro">Pick a strategy and choose how much of your virtual balance to allocate. Each trade it opens is copied into your practice account, sized from your allocation. These traders are fictional and trade at random with no edge, so expect losses as well as gains. They only place trades while this page is open.</p>
+          <div class="tr-traders" id="trTraders"></div>
+        </section>
+
+        <section class="tr-panel" id="tabWithdraw" hidden>
+          <p class="form-msg wd-demo"><strong>DEMO ONLY.</strong> Withdrawals here are simulated for training. No real tokens, coins or money are sent to any wallet, and nothing can be deposited. Use a test-network wallet address.</p>
+
+          <div class="acct-card wd-done" id="wdDone" hidden>
+            <h2>Demo withdrawal complete</h2>
+            <p class="acct-plan" id="wdDoneAmount">—</p>
+            <p id="wdDoneText"></p>
+            <p class="small"><strong>Demo reminder:</strong> nothing was actually transferred. This only updates your practice balance.</p>
+            <p class="small" id="wdDoneMgr"></p>
+            <button type="button" class="btn btn-ghost" id="wdAgain">Make another withdrawal</button>
+          </div>
+
+          <div class="tr-grid">
+            <form class="acct-card tr-ticket" id="wdForm" novalidate>
+              <h2>Withdraw demo funds</h2>
+              <div class="tk-quotes">
+                <div><span>Available to withdraw</span><strong id="wdAvail" class="mono">—</strong></div>
+                <div><span>Balance</span><strong id="wdBal" class="mono">—</strong></div>
+              </div>
+              <div class="field">
+                <label for="wdNetwork">Blockchain (test network)</label>
+                <select id="wdNetwork" class="pay-select"></select>
+              </div>
+              <div class="field">
+                <label for="wdAddress">Your test wallet address</label>
+                <input id="wdAddress" class="wd-input mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+                <p class="field-hint" id="wdHint"></p>
+              </div>
+              <div class="field">
+                <label for="wdAmount">Amount (USD)</label>
+                <input id="wdAmount" type="number" min="10" step="10" inputmode="decimal" />
+                <p class="field-hint">Minimum $10. Money in open trades can't be withdrawn until they close.</p>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="wdGo">Withdraw demo funds</button>
+              <p class="muted small">Simulated. Your balance goes down; no tokens are sent.</p>
+            </form>
+
+            <div class="acct-card">
+              <h2>Your account manager</h2>
+              <p class="acct-plan" id="mgrName">—</p>
+              <p class="mono small" id="mgrContact"></p>
+              <p class="muted small" id="mgrNote">Your account manager looks after your practice account: funding, withdrawals and any questions.</p>
+            </div>
+          </div>
+
+          <div class="acct-card tr-table-card">
+            <h2>Withdrawal history</h2>
+            <div class="tr-table-wrap">
+              <table class="tr-table">
+                <thead><tr><th>Date</th><th>Network</th><th>Test wallet</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
+                <tbody id="wdBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="tr-panel" id="tabHistory" hidden>
+          <div class="acct-card tr-table-card">
+            <h2>Closed trades</h2>
+            <p class="muted small" id="histStats"></p>
+            <div class="tr-table-wrap">
+              <table class="tr-table">
+                <thead><tr><th>Closed</th><th>Market</th><th>Side</th><th>Margin</th><th>Entry → exit</th><th>Reason</th><th>P&amp;L</th></tr></thead>
+                <tbody id="histBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <noscript><div class="test-strip" role="note"><strong>TEST SITE</strong> &mdash; This is a test project. All signals, prices, results and testimonials are made up. Not financial advice; no real services are offered.</div></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/market-engine.js"></script>
+  <script src="js/trade.js"></script>
+</body>
+</html>

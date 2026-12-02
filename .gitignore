@@ -1,0 +1,16 @@
+# Secrets: never commit these (the Supabase anon key in js/config.js is public by design)
+.env
+.env.*
+*.pem
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+
+# Tooling / OS
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log

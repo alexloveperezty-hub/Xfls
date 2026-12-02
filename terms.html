@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Terms of use — Bullcrest Trade</title>
+  <meta name="description" content="Terms of use for the Bullcrest Trade test project." />
+  <meta name="robots" content="noindex" />
+  <script src="js/test-banner.js"></script>
+  <script>try { const t = localStorage.getItem("bt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#141d30" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="acct-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="bt-mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 2 28 6v9c0 7.5-5.2 12.6-12 15C9.2 27.6 4 22.5 4 15V6zM12.6 12h6.8l-1 8.4L16 22.8l-2.4-2.4zM11.6 13.6C8.2 13.4 6 10.8 6 6.6c1.6 2.7 3.4 4 5.6 4.2zM20.4 13.6c3.4-.2 5.6-2.8 5.6-7-1.6 2.7-3.4 4-5.6 4.2z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="Bullcrest Trade home"><svg class="logo-mark" aria-hidden="true"><use href="#bt-mark"/></svg><span class="logo-word">BULLCREST<b>TRADE</b></span></a>
+      <div class="nav-cta">
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+          <svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg>
+        </button>
+        <a href="index.html" class="btn btn-ghost auth-back">Back to site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="acct-main">
+    <article class="acct container legal">
+      <span class="eyebrow">Legal</span>
+      <h1>Terms of use</h1>
+      <p class="muted small">Last updated 1 December 2026</p>
+      <h2>A test project</h2>
+      <p>Bullcrest Trade is a test project built for learning and demonstration. It is not a real business and offers no real financial services. Signals, prices, results, testimonials and trader statistics shown on the site are made up or simulated.</p>
+      <h2>Accounts</h2>
+      <p>You can create an account to try the sign-in, plan and demo trading features. Keep your password private. We may remove accounts or reset data at any time, because this is a test environment.</p>
+      <h2>Plans and payments</h2>
+      <p>Plan pages and the payment screen are demonstrations. No payment is processed and no plan is sold. Do not send money to any address shown on this site.</p>
+      <h2>Demo trading</h2>
+      <p>The demo trading account uses virtual money only. No real trades are placed, and nothing can be deposited. Results in the demo account say nothing about real trading results.</p>
+      <h2>Demo withdrawals</h2>
+      <p>The withdrawal screen is a simulation for training. Choosing a test network and entering a test wallet address only lowers your practice balance; no tokens, coins or money are ever sent anywhere. Practice funds have no value and can't be exchanged for anything real. Each account is assigned an admin as its account manager, who can help with questions about the practice account. Account managers never ask for payments, private keys or seed phrases.</p>
+      <h2>No advice</h2>
+      <p>Nothing on this site is financial, investment or trading advice. See the <a href="risk.html">Risk disclosure</a>.</p>
+    </article>
+  </main>
+
+  <noscript><div class="test-strip" role="note"><strong>TEST SITE</strong> &mdash; This is a test project. All signals, prices, results and testimonials are made up. Not financial advice; no real services are offered.</div></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/shell.js"></script>
+
+</body>
+</html>

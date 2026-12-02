@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bullcrest Trade — Live Trading Signals</title>
+  <meta name="description" content="Real-time forex, crypto, metals and index trading signals." />
+  <script src="js/test-banner.js"></script>
+  <script>try { const t = localStorage.getItem("bt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#141d30" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- SVG icon sprite (neutral line icons) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="bt-mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 2 28 6v9c0 7.5-5.2 12.6-12 15C9.2 27.6 4 22.5 4 15V6zM12.6 12h6.8l-1 8.4L16 22.8l-2.4-2.4zM11.6 13.6C8.2 13.4 6 10.8 6 6.6c1.6 2.7 3.4 4 5.6 4.2zM20.4 13.6c3.4-.2 5.6-2.8 5.6-7-1.6 2.7-3.4 4-5.6 4.2z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6l-8-3z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-ledger" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/></symbol>
+    <symbol id="i-infinity" viewBox="0 0 24 24"><path d="M6.5 8.5c-2 0-3.5 1.6-3.5 3.5s1.5 3.5 3.5 3.5c3.5 0 7.5-7 11-7 2 0 3.5 1.6 3.5 3.5s-1.5 3.5-3.5 3.5c-3.5 0-7.5-7-11-7z"/></symbol>
+    <symbol id="i-dollar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.3c0 3.2 6 1.8 6 5 0 1.4-1.3 2.7-3 2.7s-3-1.1-3-2.5M12 5.5v13"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1"/><rect x="17" y="14" width="4" height="6" rx="1"/><path d="M19 20a3 3 0 0 1-3 2h-3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
+  </svg>
+
+  <div class="ticker" aria-label="Live market prices"><div class="ticker-track" id="tickerTrack"></div></div>
+  <div class="sessions" aria-label="Market sessions"><div class="container sessions-inner"><div class="ss-list" id="sessions"></div><span class="ss-utc mono" id="utcClock">--:--:-- UTC</span></div></div>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="Bullcrest Trade home"><svg class="logo-mark" aria-hidden="true"><use href="#bt-mark"/></svg><span class="logo-word">BULLCREST<b>TRADE</b></span></a>
+      <nav class="nav-links" id="navLinks">
+        <a href="index.html" class="current">Home</a>
+        <a href="#about">About</a>
+        <a href="#signals">Live Signals</a>
+        <a href="markets.html">Markets</a>
+        <a href="#plans">Plans</a>
+        <a href="#faq">FAQ</a>
+        <a href="trade.html" class="m-only" data-auth="user" hidden>Demo trading</a>
+        <a href="login.html" class="m-only" data-auth="guest">Login</a>
+        <a href="register.html" class="m-only" data-auth="guest">Register</a>
+        <a href="account.html" class="m-only" data-auth="user" hidden>Account</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+          <svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg>
+        </button>
+        <a href="login.html" class="btn btn-ghost" data-auth="guest">Login</a>
+        <a href="register.html" class="btn btn-primary" data-auth="guest">Register</a>
+        <a href="trade.html" class="btn btn-ghost" data-auth="user" hidden>Demo trading</a>
+        <a href="account.html" class="btn btn-primary" data-auth="user" hidden>Account</a>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="live-pill"><span class="dot"></span> <span id="liveCount">0</span> signals issued today</div>
+          <span class="eyebrow">Think in motion</span>
+          <h1>Trade with signals that move as fast as the market.</h1>
+          <p>Entry, stop loss and take-profit levels across forex, crypto, metals and indices, delivered the second our analysts call them.</p>
+          <div class="hero-actions">
+            <a href="#plans" class="btn btn-primary btn-lg">Get started</a>
+            <a href="#signals" class="btn btn-light btn-lg">View live feed</a>
+          </div>
+        </div>
+        <div class="hero-card" id="heroCard">
+          <div class="hc-head"><span>Latest Signal</span><span id="hcTime">just now</span></div>
+          <div class="hc-pair"><span id="hcPair">—</span><span class="tag" id="hcSide">BUY</span></div>
+          <div class="hc-price mono" id="hcPrice">—</div>
+          <div class="hc-levels">
+            <div><span>Entry</span><b class="mono" id="hcEntry">—</b></div>
+            <div><span>Stop Loss</span><b class="mono down" id="hcSL">—</b></div>
+            <div><span>Take Profit</span><b class="mono up" id="hcTP">—</b></div>
+          </div>
+          <canvas id="hcChart"></canvas>
+          <p class="hc-note" id="hcNote">Waiting for next setup…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section white" id="about">
+      <div class="container about">
+        <div>
+          <span class="eyebrow">About us</span>
+          <h2>Clear, actionable signals for every kind of trader</h2>
+          <p>Bullcrest Trade is a signal service built by traders who were tired of vague "buy now" tips. Our models scan price action across 48 instruments around the clock, and an analyst reviews every setup before it reaches you.</p>
+          <p>You get the full trade plan, then follow-up alerts as it plays out. You decide what to take, and you trade with your own broker.</p>
+          <ul class="ticks">
+            <li><svg class="i"><use href="#i-check"/></svg>Analyst-reviewed setups</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Stop loss on every signal</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Alerts in seconds</li>
+            <li><svg class="i"><use href="#i-check"/></svg>Exportable trade history</li>
+          </ul>
+          <a href="#how" class="btn btn-primary">Explore now</a>
+        </div>
+        <div class="about-visual" aria-hidden="true">
+          <svg class="chart" viewBox="0 0 400 220">
+            <defs><linearGradient id="avg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#00b8ea" stop-opacity=".35"/><stop offset="1" stop-color="#00b8ea" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="#2a3654" stroke-width="1"><path d="M0 55h400M0 110h400M0 165h400"/></g>
+            <path d="M0 180 L40 160 L80 170 L120 130 L160 140 L200 100 L240 115 L280 70 L320 85 L360 45 L400 35 L400 220 L0 220Z" fill="url(#avg)"/>
+            <path d="M0 180 L40 160 L80 170 L120 130 L160 140 L200 100 L240 115 L280 70 L320 85 L360 45 L400 35" fill="none" stroke="#00b8ea" stroke-width="3" stroke-linejoin="round"/>
+            <g stroke-width="2">
+              <path d="M30 150v40" stroke="#22d39a"/><rect x="24" y="158" width="12" height="22" fill="#22d39a"/>
+              <path d="M90 145v45" stroke="#ff5c7a"/><rect x="84" y="152" width="12" height="26" fill="#ff5c7a"/>
+              <path d="M150 115v45" stroke="#22d39a"/><rect x="144" y="122" width="12" height="28" fill="#22d39a"/>
+              <path d="M210 85v40" stroke="#22d39a"/><rect x="204" y="92" width="12" height="24" fill="#22d39a"/>
+              <path d="M270 60v45" stroke="#ff5c7a"/><rect x="264" y="68" width="12" height="26" fill="#ff5c7a"/>
+              <path d="M330 35v45" stroke="#22d39a"/><rect x="324" y="42" width="12" height="30" fill="#22d39a"/>
+            </g>
+            <circle cx="400" cy="35" r="5" fill="#00b8ea"/>
+          </svg>
+          <div class="av-row">
+            <div><b id="aboutInstruments">48</b><span>Instruments</span></div>
+            <div><b>5</b><span>Asset classes</span></div>
+            <div><b>24/7</b><span>Monitoring</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT WE DO -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-head center"><div><span class="eyebrow">What we do</span><h2>Signals across every major market</h2></div></div>
+        <div class="services">
+          <div class="card-panel"><div class="s-icon"><svg class="i"><use href="#i-dollar"/></svg></div><h3>Forex Signals</h3><p>Majors, minors and selected exotics, with session-aware setups for London and New York.</p><a href="#plans" class="link-arrow">Get started <svg class="i"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-panel"><div class="s-icon"><svg class="i"><use href="#i-coin"/></svg></div><h3>Crypto Signals</h3><p>Bitcoin, Ethereum and leading altcoins, covered 24/7 with live exchange prices.</p><a href="#plans" class="link-arrow">Get started <svg class="i"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-panel"><div class="s-icon"><svg class="i"><use href="#i-bars"/></svg></div><h3>Indices</h3><p>NASDAQ, S&amp;P 500, Dow, DAX and FTSE setups built around the cash-session open.</p><a href="#plans" class="link-arrow">Get started <svg class="i"><use href="#i-arrow"/></svg></a></div>
+          <div class="card-panel"><div class="s-icon"><svg class="i"><use href="#i-flame"/></svg></div><h3>Metals &amp; Energy</h3><p>Gold, silver, crude oil and natural gas, including setups around inventory and macro data.</p><a href="#plans" class="link-arrow">Get started <svg class="i"><use href="#i-arrow"/></svg></a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GETTING STARTED -->
+    <section class="section dark on-dark" id="how">
+      <div class="container">
+        <div class="start-head">
+          <div><span class="eyebrow">Getting started</span><h2>Start receiving signals in three steps</h2><p class="lead" style="margin-top:12px">Getting started takes a couple of minutes. Create an account, pick the plan that fits how you trade, and the next signal lands on your phone.</p></div>
+          <a href="#plans" class="btn btn-light">View membership plans</a>
+        </div>
+        <div class="start-steps">
+          <div class="start-step"><span class="num">01</span><span class="label">Registration</span><h3>Create an account</h3><p>Sign up with your email and choose which markets and alert channels you want.</p><a href="#plans" class="link-arrow">Get started <svg class="i"><use href="#i-arrow"/></svg></a></div>
+          <div class="start-step"><span class="num">02</span><span class="label">Subscription</span><h3>Choose your plan</h3><p>Start with the free 7-day trial, or go straight to a monthly, yearly or lifetime plan.</p><a href="#plans" class="link-arrow">See plans <svg class="i"><use href="#i-arrow"/></svg></a></div>
+          <div class="start-step"><span class="num">03</span><span class="label">Signals</span><h3>Trade the alerts</h3><p>Signals arrive by push, email and Telegram. Place the trade with your own broker and follow the updates.</p><a href="#signals" class="link-arrow">Live feed <svg class="i"><use href="#i-arrow"/></svg></a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE FEED -->
+    <section class="section white" id="signals">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Live Feed</span><h2>Signals, as they happen</h2></div>
+          <div class="filters" id="filters">
+            <button class="chip active" data-f="all">All</button>
+            <button class="chip" data-f="forex">Forex</button>
+            <button class="chip" data-f="crypto">Crypto</button>
+            <button class="chip" data-f="metals">Metals</button>
+            <button class="chip" data-f="indices">Indices</button>
+            <button class="chip" data-f="energy">Energy</button>
+          </div>
+        </div>
+        <div class="feed-wrap">
+          <table class="feed">
+            <thead><tr><th>ID</th><th>Time (UTC)</th><th>Instrument</th><th>Action</th><th>Entry</th><th>SL</th><th>TP1</th><th>TP2</th><th>R:R</th><th>TF</th><th>Status</th></tr></thead>
+            <tbody id="feedBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHY CHOOSE US -->
+    <section class="section alt" id="why">
+      <div class="container why">
+        <div class="why-intro">
+          <span class="eyebrow">Why choose us</span>
+          <h2>Why traders choose Bullcrest Trade</h2>
+          <p>We put our members first. That means signals you can act on, follow-ups when the market moves, and support from people who trade the same markets.</p>
+          <p>We never touch your money or your trading account. You stay in control of every position and every decision.</p>
+          <a href="#plans" class="btn btn-primary">Start free trial</a>
+        </div>
+        <div class="why-grid">
+          <div class="why-item"><div class="w-icon"><svg class="i"><use href="#i-shield"/></svg></div><h3>Defined risk, every time</h3><p>Each signal ships with a stop loss and at least one take-profit target. No open-ended calls.</p></div>
+          <div class="why-item"><div class="w-icon"><svg class="i"><use href="#i-eye"/></svg></div><h3>Human-reviewed</h3><p>Models find the setups. An analyst checks each one before it's published.</p></div>
+          <div class="why-item"><div class="w-icon"><svg class="i"><use href="#i-pulse"/></svg></div><h3>Real-time delivery</h3><p>Alerts reach the dashboard, email, push and Telegram at the same moment.</p></div>
+          <div class="why-item"><div class="w-icon"><svg class="i"><use href="#i-ledger"/></svg></div><h3>Full transparency</h3><p>Every closed signal stays in the log, wins and losses, ready to export.</p></div>
+          <div class="why-item"><div class="w-icon"><svg class="i"><use href="#i-unlock"/></svg></div><h3>No lock-in</h3><p>Cancel any subscription anytime. Upgrade or downgrade from your account page.</p></div>
+          <div class="why-item"><div class="w-icon"><svg class="i"><use href="#i-headset"/></svg></div><h3>Real support</h3><p>Chat and email support on every paid plan, with 24/7 concierge on VIP Desk.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACK RECORD -->
+    <section class="section dark on-dark" id="record">
+      <div class="container">
+        <div class="rec-head">
+          <div><span class="eyebrow">Track record</span><h2>The last 30 days, wins and losses</h2></div>
+          <p class="rec-range mono" id="recRange">&nbsp;</p>
+        </div>
+        <div class="rec-kpis" id="recKpis"></div>
+        <div class="rec-body">
+          <div class="rec-chart">
+            <div class="rec-label"><span>Cumulative result, per signal</span><span class="mono" id="recNet"></span></div>
+            <svg id="recCurve" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Cumulative result in R over the last 30 days"></svg>
+            <div class="rec-axis mono" id="recAxis"></div>
+          </div>
+          <table class="rec-table">
+            <thead><tr><th>Market</th><th>Signals</th><th>Hit rate</th><th>Net R</th></tr></thead>
+            <tbody id="recTable"></tbody>
+          </table>
+        </div>
+        <p class="rec-note">R is the result as a multiple of the risk on each trade (entry to stop loss). A signal that hits TP1 and is then closed at breakeven counts as a win; signals closed flat count as non-wins. Cancelled signals are excluded. Figures on this demo site are simulated.</p>
+      </div>
+    </section>
+
+    <!-- MARKETS -->
+    <section class="section white" id="markets">
+      <div class="container">
+        <div class="section-head">
+          <div><span class="eyebrow">Markets</span><h2>Prices updating live</h2></div>
+          <a href="markets.html" class="btn btn-ghost">All 48 markets <svg class="i"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="market-grid preview" id="marketGrid" data-limit="4" data-pick="BTCUSD,EURUSD,XAUUSD,NAS100"></div>
+        <div class="more-row"><a href="markets.html" class="btn btn-primary">View more markets <svg class="i"><use href="#i-arrow"/></svg></a></div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="section roomy" id="plans">
+      <div class="container">
+        <div class="section-head center">
+          <div>
+            <span class="eyebrow">Pricing</span>
+            <h2>A trading plan for everyone</h2>
+            <p class="lead">Start with a free trial, scale up when you're ready, or lock in lifetime access.</p>
+            <div class="billing" id="billing">
+              <button class="active" data-b="m">Monthly</button>
+              <button data-b="q">Quarterly <span class="save">−10%</span></button>
+              <button data-b="y">Yearly <span class="save">−20%</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="plans">
+          <article class="plan">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-clock"/></svg></div><span class="pill">7 days</span></div>
+            <h3>Trial</h3><p class="desc">Test the live feed with no commitment.</p>
+            <div class="price-row"><span class="price">$0</span><span class="per">/ 7 days</span></div>
+            <div class="billed">No card required</div>
+            <a href="register.html" class="btn btn-ghost btn-block">Start free trial</a>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>Forex majors only</li>
+              <li><svg class="i"><use href="#i-check"/></svg>3 signals / day</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Email alerts</li>
+              <li class="off"><svg class="i"><use href="#i-minus"/></svg>Trade management updates</li>
+            </ul>
+          </article>
+
+          <article class="plan" data-m="29">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-dot"/></svg></div><span class="pill">Beginner</span></div>
+            <h3>Starter</h3><p class="desc">The essentials for part-time traders.</p>
+            <div class="price-row"><span class="price">$29</span><span class="per">/ mo</span></div>
+            <div class="billed">Billed monthly</div>
+            <a href="subscribe.html?plan=starter&amp;period=m" data-plan="starter" class="btn btn-ghost btn-block">Choose Starter</a>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>Forex majors & minors</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Up to 6 signals / day</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Email + push alerts</li>
+              <li><svg class="i"><use href="#i-check"/></svg>30-day signal history</li>
+            </ul>
+          </article>
+
+          <article class="plan featured" data-m="79">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-trend"/></svg></div><span class="pill">Most popular</span></div>
+            <h3>Pro</h3><p class="desc">Full multi-asset coverage for active traders.</p>
+            <div class="price-row"><span class="price">$79</span><span class="per">/ mo</span></div>
+            <div class="billed">Billed monthly</div>
+            <a href="subscribe.html?plan=pro&amp;period=m" data-plan="pro" class="btn btn-primary btn-block">Choose Pro</a>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>Forex, metals & indices</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Unlimited signals</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Push, email & Telegram</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Trade management updates</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Full signal history</li>
+            </ul>
+          </article>
+
+          <article class="plan" data-m="149">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-layers"/></svg></div><span class="pill">Advanced</span></div>
+            <h3>Elite</h3><p class="desc">Every market, priority delivery, deeper research.</p>
+            <div class="price-row"><span class="price">$149</span><span class="per">/ mo</span></div>
+            <div class="billed">Billed monthly</div>
+            <a href="subscribe.html?plan=elite&amp;period=m" data-plan="elite" class="btn btn-ghost btn-block">Choose Elite</a>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>All markets incl. crypto & energy</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Priority alerts</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Weekly market outlook</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Webhook & API access</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Priority support</li>
+            </ul>
+          </article>
+
+          <article class="plan" data-m="299">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-building"/></svg></div><span class="pill">Desk</span></div>
+            <h3>VIP Desk</h3><p class="desc">A dedicated analyst and a private channel.</p>
+            <div class="price-row"><span class="price">$299</span><span class="per">/ mo</span></div>
+            <div class="billed">Billed monthly</div>
+            <a href="subscribe.html?plan=vip&amp;period=m" data-plan="vip" class="btn btn-ghost btn-block">Choose VIP Desk</a>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>Everything in Elite</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Private signal channel</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Monthly 1:1 strategy call</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Custom watchlist coverage</li>
+              <li><svg class="i"><use href="#i-check"/></svg>24/7 concierge support</li>
+            </ul>
+          </article>
+
+          <article class="plan dark-tier">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-infinity"/></svg></div><span class="pill">One-time</span></div>
+            <h3>Lifetime</h3><p class="desc">Pay once and keep Elite access permanently.</p>
+            <div class="price-row"><span class="price">$1,999</span><span class="per">once</span></div>
+            <div class="billed">Includes all future features</div>
+            <a href="subscribe.html?plan=lifetime&amp;period=m" data-plan="lifetime" class="btn btn-ghost btn-block">Get lifetime access</a>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>Elite features, permanently</li>
+              <li><svg class="i"><use href="#i-check"/></svg>No renewals</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Founding-member badge</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Early access to new markets</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="compare-wrap">
+          <table class="compare">
+            <thead><tr><th>Compare plans</th><th>Trial</th><th>Starter</th><th>Pro</th><th>Elite</th><th>VIP Desk</th><th>Lifetime</th></tr></thead>
+            <tbody>
+              <tr><td>Signals per day</td><td>3</td><td>6</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
+              <tr><td>Forex</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
+              <tr><td>Metals & indices</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
+              <tr><td>Crypto & energy</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
+              <tr><td>Trade management updates</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
+              <tr><td>API & webhooks</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
+              <tr><td>Dedicated analyst</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td class="na">—</td></tr>
+              <tr><td>Support</td><td>Email</td><td>Email</td><td>Chat</td><td>Priority</td><td>24/7 concierge</td><td>Priority</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="plan-note">All plans are in USD. You can cancel a subscription anytime.</p>
+      </div>
+    </section>
+
+    <!-- CTA BANNER -->
+    <section class="cta">
+      <div class="container cta-inner">
+        <div>
+          <span class="eyebrow">Helping traders all over the world</span>
+          <h2>Take your trading to the next level</h2>
+          <p>Try the full live feed free for 7 days. No card required.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="#plans" class="btn btn-primary btn-lg">Get started</a>
+          <a href="#" class="btn btn-light btn-lg">Contact us</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section white" id="faq">
+      <div class="container">
+        <div class="section-head center"><div><span class="eyebrow">FAQ</span><h2>Frequently asked questions</h2></div></div>
+        <div class="faq-grid">
+          <div>
+            <details><summary>What is a trading signal?</summary><p>A trading signal is a suggested trade on a specific instrument. It gives a direction (buy or sell), an entry price, a stop loss and one or more take-profit levels.</p></details>
+            <details><summary>Do you trade my account for me?</summary><p>No. We only send signals. You choose whether to act on them, and you place the trades yourself with your own broker.</p></details>
+            <details><summary>Which markets do you cover?</summary><p>We cover forex majors, minors and selected exotics, along with major cryptocurrencies, gold and silver, crude oil and natural gas, and the main global stock indices.</p></details>
+            <details><summary>Do I need to install any trading software?</summary><p>No. Signals arrive in the web dashboard, by email, by push notification and on Telegram. You can place the trades on whatever platform your broker provides.</p></details>
+          </div>
+          <div>
+            <details><summary>How can I view the history of signals?</summary><p>Every closed signal is kept in your signal log with its result. Paid plans can filter the log and export it to CSV.</p></details>
+            <details><summary>Can I switch plans?</summary><p>Yes. You can upgrade or downgrade at any time, and the change takes effect on your next billing cycle.</p></details>
+            <details><summary>How do I cancel?</summary><p>Cancel from your account page in one click. You keep access until the end of the period you've paid for.</p></details>
+            <details><summary>Is trading risky?</summary><p>Yes. Trading leveraged products carries a high level of risk and may not be suitable for everyone. Past signals do not guarantee future results.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <a href="index.html" class="logo" aria-label="Bullcrest Trade home"><svg class="logo-mark" aria-hidden="true"><use href="#bt-mark"/></svg><span class="logo-word">BULLCREST<b>TRADE</b></span></a>
+        <p class="muted small" style="max-width:30em">Real-time trading signals across forex, crypto, metals, energy and global indices.</p>
+      </div>
+      <div><h4>Product</h4><a href="#signals">Live Signals</a><a href="markets.html">Markets</a><a href="#plans">Plans</a></div>
+      <div><h4>Company</h4><a href="#about">About Us</a><a href="#how">Getting Started</a><a href="#faq">FAQ</a><a href="#">Contact</a></div>
+      <div><h4>Legal</h4><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="risk.html">Risk Disclosure</a></div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="test-notice">⚠ This is a test site. The signals shown are randomly generated for demonstration and are not financial advice. No real services are offered.</p>
+      <p class="muted small">© <span id="year"></span> Bullcrest Trade. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <noscript><div class="test-strip" role="note"><strong>TEST SITE</strong> &mdash; This is a test project. All signals, prices, results and testimonials are made up. Not financial advice; no real services are offered.</div></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/market-engine.js"></script>
+  <script src="app.js"></script>
+  <script src="js/plans.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .m { fill: #0b1220; }
+    @media (prefers-color-scheme: dark) { .m { fill: #e6ecf6; } }
+  </style>
+  <!-- Bullcrest Trade mark: crest (shield) with a bull head in negative space -->
+  <path class="m" fill-rule="evenodd" d="M16 2 28 6v9c0 7.5-5.2 12.6-12 15C9.2 27.6 4 22.5 4 15V6zM12.6 12h6.8l-1 8.4L16 22.8l-2.4-2.4zM11.6 13.6C8.2 13.4 6 10.8 6 6.6c1.6 2.7 3.4 4 5.6 4.2zM20.4 13.6c3.4-.2 5.6-2.8 5.6-7-1.6 2.7-3.4 4-5.6 4.2z"/>
+</svg>

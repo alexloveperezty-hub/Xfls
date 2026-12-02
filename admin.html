@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en" data-banner="demo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Bullcrest Trade</title>
+  <meta name="description" content="Bullcrest Trade admin: practice account funding." />
+  <meta name="robots" content="noindex" />
+  <script src="js/test-banner.js"></script>
+  <script>try { const t = localStorage.getItem("bt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#141d30" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="acct-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="bt-mark" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M16 2 28 6v9c0 7.5-5.2 12.6-12 15C9.2 27.6 4 22.5 4 15V6zM12.6 12h6.8l-1 8.4L16 22.8l-2.4-2.4zM11.6 13.6C8.2 13.4 6 10.8 6 6.6c1.6 2.7 3.4 4 5.6 4.2zM20.4 13.6c3.4-.2 5.6-2.8 5.6-7-1.6 2.7-3.4 4-5.6 4.2z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="Bullcrest Trade home"><svg class="logo-mark" aria-hidden="true"><use href="#bt-mark"/></svg><span class="logo-word">BULLCREST<b>TRADE</b></span></a>
+      <div class="nav-cta">
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode">
+          <svg class="i moon"><use href="#i-moon"/></svg><svg class="i sun"><use href="#i-sun"/></svg>
+        </button>
+        <a href="index.html" class="btn btn-ghost auth-back">Back to site</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="acct-main tr-main adm">
+    <div class="acct container">
+      <p id="admLoading" class="muted">Loading…</p>
+      <div id="admDenied" class="acct-card adm-denied" hidden>
+        <h2>Admins only</h2>
+        <p>Your account doesn't have admin access.</p>
+        <a href="account.html" class="btn btn-ghost">Back to account</a>
+      </div>
+      <div id="admBody" hidden>
+        <div class="acct-head">
+          <div>
+            <span class="eyebrow">Admin</span>
+            <h1>Admin dashboard</h1>
+          </div>
+          <div class="tr-head-actions">
+            <a href="account.html" class="btn btn-ghost">Account</a>
+            <button type="button" id="admRefresh" class="btn btn-ghost">Refresh</button>
+          </div>
+        </div>
+
+        <div class="tr-summary adm-summary">
+          <div><span>Accounts</span><strong id="mAccounts" class="mono">—</strong></div>
+          <div><span>Total funded</span><strong id="mFunded" class="mono">—</strong></div>
+          <div><span>Total balance</span><strong id="mBalance" class="mono">—</strong></div>
+          <div><span>Starting amount</span><strong id="mStart" class="mono">—</strong></div>
+        </div>
+
+        <p id="admNote" class="form-msg" role="status" aria-live="polite"></p>
+
+        <div class="acct-grid adm-grid">
+          <form class="acct-card" id="startForm" novalidate>
+            <h2>Starting amount</h2>
+            <p class="muted small">What every new practice account gets the first time it opens. Existing accounts aren't changed.</p>
+            <div class="field">
+              <label for="startAmt">Amount (USD)</label>
+              <input id="startAmt" type="number" min="0" step="100" inputmode="decimal" required />
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </form>
+
+          <form class="acct-card" id="allForm" novalidate>
+            <h2>Credit everyone</h2>
+            <p class="muted small">Adds the same amount to every registered account, including ones that haven't opened demo trading yet.</p>
+            <div class="field">
+              <label for="allAmt">Amount (USD)</label>
+              <input id="allAmt" type="number" min="1" step="100" inputmode="decimal" required />
+            </div>
+            <div class="field">
+              <label for="allNote">Note (optional)</label>
+              <input id="allNote" type="text" maxlength="200" />
+            </div>
+            <button type="submit" class="btn btn-primary">Credit all accounts</button>
+          </form>
+
+          <section class="acct-card">
+            <h2>Admins &amp; account managers</h2>
+            <p class="muted small">Every admin is an account manager. New sign-ups go to the admin with the fewest users.</p>
+            <ul class="adm-admins" id="admAdmins"></ul>
+            <form id="adminForm" class="ct-row" novalidate>
+              <input id="adminEmail" type="email" placeholder="Email of a registered user" aria-label="Email of a registered user" autocomplete="off" />
+              <button type="submit" class="btn btn-ghost">Add</button>
+            </form>
+          </section>
+
+          <form class="acct-card" id="meForm" novalidate>
+            <h2>Your manager profile</h2>
+            <p class="muted small">What your users see as their account manager.</p>
+            <div class="field">
+              <label for="meName">Name</label>
+              <input id="meName" type="text" maxlength="80" />
+            </div>
+            <div class="field">
+              <label for="meContact">Contact (email, phone or Telegram)</label>
+              <input id="meContact" type="text" maxlength="120" />
+              <p class="field-hint">Left empty, your sign-in email is shown.</p>
+            </div>
+            <button type="submit" class="btn btn-primary">Save profile</button>
+          </form>
+        </div>
+
+        <div class="acct-card tr-table-card">
+          <div class="adm-bar">
+            <h2>Accounts (<span id="accCount">0</span>)</h2>
+            <input class="search" id="accSearch" type="search" placeholder="Search name or email…" aria-label="Search accounts" />
+          </div>
+          <p class="muted small">Balance is funding plus closed-trade P&amp;L. Open P&amp;L updates live from server prices.</p>
+          <div class="tr-table-wrap">
+            <table class="tr-table">
+              <thead><tr><th>User</th><th>Plan</th><th>Balance</th><th>Open positions</th><th>Open P&amp;L</th><th>Last activity</th><th></th></tr></thead>
+              <tbody id="accBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="acct-card tr-table-card">
+          <h2>Recent funding</h2>
+          <div class="tr-table-wrap">
+            <table class="tr-table">
+              <thead><tr><th>When</th><th>User</th><th>Type</th><th>Amount</th><th>Note</th><th>By</th></tr></thead>
+              <tbody id="fundBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="pay-modal adm-modal" id="userModal" aria-labelledby="umTitle">
+    <div class="adm-modal-head">
+      <div>
+        <span class="eyebrow">Manage account</span>
+        <h2 id="umTitle" class="adm-modal-title">—</h2>
+        <p class="muted small"><span class="mono" id="umEmail"></span> · <span id="umBadges"></span></p>
+      </div>
+      <button type="button" class="btn btn-ghost tr-close" id="umClose">Close</button>
+    </div>
+    <div class="tr-summary adm-summary">
+      <div><span>Balance</span><strong id="umBalance" class="mono">—</strong></div>
+      <div><span>Open P&amp;L</span><strong id="umOpenPnl" class="mono">—</strong></div>
+      <div><span>Equity</span><strong id="umEquity" class="mono">—</strong></div>
+      <div><span>Margin used</span><strong id="umUsed" class="mono">—</strong></div>
+    </div>
+    <p class="muted small" id="umFundLine"></p>
+
+    <div class="tr-tabs adm-tabs" id="umTabs" role="tablist">
+      <button type="button" role="tab" data-tab="umFunds" aria-selected="true">Funds</button>
+      <button type="button" role="tab" data-tab="umPositions" aria-selected="false">Positions <span id="umPosCount"></span></button>
+      <button type="button" role="tab" data-tab="umAccess" aria-selected="false">Plan &amp; access</button>
+      <button type="button" role="tab" data-tab="umHistory" aria-selected="false">History</button>
+    </div>
+    <p class="form-msg" id="umMsg" role="status" aria-live="polite"></p>
+
+    <section class="adm-pane" id="umFunds">
+      <form id="fundForm" class="adm-fund" novalidate>
+        <div class="tk-side adm-mode" id="fundMode">
+          <button type="button" data-mode="credit" class="on">Credit</button>
+          <button type="button" data-mode="debit">Debit</button>
+          <button type="button" data-mode="set">Set balance</button>
+        </div>
+        <div class="tk-row">
+          <div class="field"><label for="fundAmt" id="fundAmtLabel">Amount to add (USD)</label><input id="fundAmt" type="number" min="0" step="100" inputmode="decimal" required /></div>
+          <div class="field"><label for="fundNote">Note (optional)</label><input id="fundNote" type="text" maxlength="200" /></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="fundGo">Credit account</button>
+      </form>
+    </section>
+
+    <section class="adm-pane" id="umPositions" hidden>
+      <div class="adm-bar">
+        <p class="muted small">Closing here settles at the current server price. The user sees "Closed by admin".</p>
+        <button type="button" class="btn btn-ghost tr-close" id="closeAll">Close all</button>
+      </div>
+      <div class="tr-table-wrap adm-scroll">
+        <table class="tr-table adm-compact"><thead><tr><th>Opened</th><th>Market</th><th>Side</th><th>Margin</th><th>Entry</th><th>Price</th><th>P&amp;L</th><th></th></tr></thead><tbody id="umOpen"></tbody></table>
+      </div>
+    </section>
+
+    <section class="adm-pane" id="umAccess" hidden>
+      <form id="planForm" class="adm-fund" novalidate>
+        <h3 class="adm-sub">Plan</h3>
+        <p class="small" id="planNow"></p>
+        <div class="adm-row3">
+          <div class="field"><label for="planSel">Plan</label>
+            <select id="planSel" class="pay-select">
+              <option value="none">No plan</option><option value="trial">Free trial</option>
+              <option value="starter">Starter</option><option value="pro">Pro</option><option value="elite">Elite</option>
+              <option value="vip">VIP Desk</option><option value="lifetime">Lifetime</option>
+            </select></div>
+          <div class="field" id="periodField"><label for="periodSel">Billing period</label>
+            <select id="periodSel" class="pay-select"><option value="m">Monthly</option><option value="q">Quarterly</option><option value="y">Yearly</option></select></div>
+          <div class="field" id="untilField"><label for="planUntil" id="untilLabel">Ends on</label><input id="planUntil" type="date" /></div>
+        </div>
+        <p class="field-hint" id="planHint"></p>
+        <button type="submit" class="btn btn-primary" id="planGo">Save plan</button>
+      </form>
+      <hr class="acct-rule" />
+      <form id="mgrForm" class="adm-fund" novalidate>
+        <h3 class="adm-sub">Account manager</h3>
+        <div class="ct-row">
+          <select id="mgrSel" class="pay-select" aria-label="Account manager"></select>
+          <button type="submit" class="btn btn-ghost" id="mgrGo">Assign</button>
+        </div>
+      </form>
+      <hr class="acct-rule" />
+      <form id="freezeForm" class="adm-fund" novalidate>
+        <h3 class="adm-sub">Trading access</h3>
+        <p class="small" id="freezeNow"></p>
+        <div class="field" id="freezeReasonField"><label for="freezeReason">Reason (shown to the user)</label><input id="freezeReason" type="text" maxlength="200" /></div>
+        <button type="submit" class="btn btn-ghost" id="freezeGo">Freeze trading</button>
+      </form>
+    </section>
+
+    <section class="adm-pane" id="umHistory" hidden>
+      <h3 class="adm-sub">Funding</h3>
+      <div class="tr-table-wrap adm-scroll">
+        <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Type</th><th>Amount</th><th>Note</th><th>By</th></tr></thead><tbody id="umFunding"></tbody></table>
+      </div>
+      <h3 class="adm-sub">Demo withdrawals</h3>
+      <div class="tr-table-wrap adm-scroll">
+        <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Network</th><th>Test wallet</th><th>Amount</th><th>Reference</th></tr></thead><tbody id="umWithdrawals"></tbody></table>
+      </div>
+      <h3 class="adm-sub">Closed trades</h3>
+      <div class="tr-table-wrap adm-scroll">
+        <table class="tr-table adm-compact"><thead><tr><th>Closed</th><th>Market</th><th>Side</th><th>Margin</th><th>Reason</th><th>P&amp;L</th></tr></thead><tbody id="umTrades"></tbody></table>
+      </div>
+    </section>
+  </dialog>
+
+  <noscript><div class="test-strip" role="note"><strong>TEST SITE</strong> &mdash; This is a test project. All signals, prices, results and testimonials are made up. Not financial advice; no real services are offered.</div></noscript>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
