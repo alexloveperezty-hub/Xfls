@@ -38,7 +38,7 @@
   <main class="auth">
     <div class="auth-card">
       <h1>Reset your password</h1>
-      <p class="muted small">Enter your email and we'll send you a link to set a new password.</p>
+      <p class="muted small" id="forgotIntro">Enter your email and we'll send you a code to set a new password.</p>
 
       <form id="forgotForm" method="post" action="#" novalidate>
         <div class="field">
@@ -47,7 +47,34 @@
           <p class="field-error"></p>
         </div>
         <p class="form-msg" role="alert"></p>
-        <button type="submit" class="btn btn-primary btn-block">Send reset link</button>
+        <button type="submit" class="btn btn-primary btn-block">Send code</button>
+      </form>
+
+      <form id="resetCodeForm" class="auth-done" method="post" action="#" novalidate hidden>
+        <p class="muted small">If an account exists for <span data-email class="mono"></span>, we've sent it a code. Enter the code and choose a new password.</p>
+        <input name="username" type="email" autocomplete="username" hidden />
+        <div class="field">
+          <label for="code">Reset code</label>
+          <input id="code" name="code" type="text" class="code-input mono" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required />
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="password">New password</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required />
+            <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <p class="field-hint">At least 10 characters.</p>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm new password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" required />
+          <p class="field-error"></p>
+        </div>
+        <p class="form-msg" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Save password</button>
+        <button type="button" id="resetResend" class="btn btn-ghost btn-block">Resend code</button>
       </form>
 
       <p class="auth-alt small"><a href="login.html">Back to log in</a></p>

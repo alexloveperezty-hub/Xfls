@@ -29,7 +29,7 @@
     $("subLoading").innerHTML = `${text} <a href="index.html#plans">See plans</a>`;
   }
 
-  function lookupKey() { return planKey === "lifetime" ? "lifetime" : `${planKey}_${period}`; }
+  function lookupKey() { return planKey; }
 
   function render() {
     const price = plan.prices[period];

@@ -261,122 +261,79 @@
       <div class="container">
         <div class="section-head center">
           <div>
-            <span class="eyebrow">Pricing</span>
+            <span class="eyebrow">Account plans</span>
             <h2>A trading plan for everyone</h2>
-            <p class="lead">Start with a free trial, scale up when you're ready, or lock in lifetime access.</p>
-            <div class="billing" id="billing">
-              <button class="active" data-b="m">Monthly</button>
-              <button data-b="q">Quarterly <span class="save">−10%</span></button>
-              <button data-b="y">Yearly <span class="save">−20%</span></button>
-            </div>
+            <p class="lead">Pick the account size that suits you. Bigger accounts get more pairs and tighter spreads.</p>
           </div>
         </div>
 
-        <div class="plans">
+        <div class="plans tiers">
           <article class="plan">
-            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-clock"/></svg></div><span class="pill">7 days</span></div>
-            <h3>Trial</h3><p class="desc">Test the live feed with no commitment.</p>
-            <div class="price-row"><span class="price">$0</span><span class="per">/ 7 days</span></div>
-            <div class="billed">No card required</div>
-            <a href="register.html" class="btn btn-ghost btn-block">Start free trial</a>
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-dot"/></svg></div><span class="pill">Trading</span></div>
+            <h3>Bronze</h3>
+            <div class="price-row"><span class="price">$1,000</span></div>
             <ul>
-              <li><svg class="i"><use href="#i-check"/></svg>Forex majors only</li>
-              <li><svg class="i"><use href="#i-check"/></svg>3 signals / day</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Email alerts</li>
-              <li class="off"><svg class="i"><use href="#i-minus"/></svg>Trade management updates</li>
+              <li><svg class="i"><use href="#i-check"/></svg>200+ pairs</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Leverage up to 1:500</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Spreads from 1.2 pips</li>
+            </ul>
+            <a href="subscribe.html?plan=bronze&amp;period=once" data-plan="bronze" class="btn btn-ghost btn-block">Fund plan</a>
+          </article>
+
+          <article class="plan">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-trend"/></svg></div><span class="pill">Trading</span></div>
+            <h3>Silver</h3>
+            <div class="price-row"><span class="price">$5,000</span></div>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>300+ pairs</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Leverage up to 1:500</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Spreads from 0.8 pips</li>
+            </ul>
+            <a href="subscribe.html?plan=silver&amp;period=once" data-plan="silver" class="btn btn-ghost btn-block">Fund plan</a>
+          </article>
+
+          <article class="plan featured">
+            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-layers"/></svg></div><span class="pill">Trading</span></div>
+            <h3>Gold</h3>
+            <div class="price-row"><span class="price">$10,000</span></div>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>400+ pairs</li>
+              <li><svg class="i"><use href="#i-check"/></svg>No swap fees</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Leverage up to 1:500</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Spreads from 0.8 pips</li>
+            </ul>
+            <a href="subscribe.html?plan=gold&amp;period=once" data-plan="gold" class="btn btn-primary btn-block">Fund plan</a>
+          </article>
+
+          <article class="plan wide dark-tier">
+            <div class="wide-main">
+              <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-building"/></svg></div><span class="pill">Trading</span></div>
+              <h3>Premium</h3>
+              <div class="price-row"><span class="price">$50,000</span></div>
+              <a href="subscribe.html?plan=premium&amp;period=once" data-plan="premium" class="btn btn-ghost btn-block">Fund plan</a>
+            </div>
+            <ul>
+              <li><svg class="i"><use href="#i-check"/></svg>500+ pairs</li>
+              <li><svg class="i"><use href="#i-check"/></svg>No swap fees</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Leverage up to 1:500</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Spreads from 0.3 pips</li>
             </ul>
           </article>
 
-          <article class="plan" data-m="29">
-            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-dot"/></svg></div><span class="pill">Beginner</span></div>
-            <h3>Starter</h3><p class="desc">The essentials for part-time traders.</p>
-            <div class="price-row"><span class="price">$29</span><span class="per">/ mo</span></div>
-            <div class="billed">Billed monthly</div>
-            <a href="subscribe.html?plan=starter&amp;period=m" data-plan="starter" class="btn btn-ghost btn-block">Choose Starter</a>
+          <article class="plan wide dark-tier">
+            <div class="wide-main">
+              <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-infinity"/></svg></div><span class="pill">Trading</span></div>
+              <h3>VIP Trading Ultimate</h3>
+              <div class="price-row"><span class="price">$150,000</span></div>
+              <a href="subscribe.html?plan=vip&amp;period=once" data-plan="vip" class="btn btn-ghost btn-block">Fund plan</a>
+            </div>
             <ul>
-              <li><svg class="i"><use href="#i-check"/></svg>Forex majors & minors</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Up to 6 signals / day</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Email + push alerts</li>
-              <li><svg class="i"><use href="#i-check"/></svg>30-day signal history</li>
-            </ul>
-          </article>
-
-          <article class="plan featured" data-m="79">
-            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-trend"/></svg></div><span class="pill">Most popular</span></div>
-            <h3>Pro</h3><p class="desc">Full multi-asset coverage for active traders.</p>
-            <div class="price-row"><span class="price">$79</span><span class="per">/ mo</span></div>
-            <div class="billed">Billed monthly</div>
-            <a href="subscribe.html?plan=pro&amp;period=m" data-plan="pro" class="btn btn-primary btn-block">Choose Pro</a>
-            <ul>
-              <li><svg class="i"><use href="#i-check"/></svg>Forex, metals & indices</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Unlimited signals</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Push, email & Telegram</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Trade management updates</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Full signal history</li>
-            </ul>
-          </article>
-
-          <article class="plan" data-m="149">
-            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-layers"/></svg></div><span class="pill">Advanced</span></div>
-            <h3>Elite</h3><p class="desc">Every market, priority delivery, deeper research.</p>
-            <div class="price-row"><span class="price">$149</span><span class="per">/ mo</span></div>
-            <div class="billed">Billed monthly</div>
-            <a href="subscribe.html?plan=elite&amp;period=m" data-plan="elite" class="btn btn-ghost btn-block">Choose Elite</a>
-            <ul>
-              <li><svg class="i"><use href="#i-check"/></svg>All markets incl. crypto & energy</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Priority alerts</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Weekly market outlook</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Webhook & API access</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Priority support</li>
-            </ul>
-          </article>
-
-          <article class="plan" data-m="299">
-            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-building"/></svg></div><span class="pill">Desk</span></div>
-            <h3>VIP Desk</h3><p class="desc">A dedicated analyst and a private channel.</p>
-            <div class="price-row"><span class="price">$299</span><span class="per">/ mo</span></div>
-            <div class="billed">Billed monthly</div>
-            <a href="subscribe.html?plan=vip&amp;period=m" data-plan="vip" class="btn btn-ghost btn-block">Choose VIP Desk</a>
-            <ul>
-              <li><svg class="i"><use href="#i-check"/></svg>Everything in Elite</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Private signal channel</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Monthly 1:1 strategy call</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Custom watchlist coverage</li>
-              <li><svg class="i"><use href="#i-check"/></svg>24/7 concierge support</li>
-            </ul>
-          </article>
-
-          <article class="plan dark-tier">
-            <div class="plan-top"><div class="plan-icon"><svg class="i"><use href="#i-infinity"/></svg></div><span class="pill">One-time</span></div>
-            <h3>Lifetime</h3><p class="desc">Pay once and keep Elite access permanently.</p>
-            <div class="price-row"><span class="price">$1,999</span><span class="per">once</span></div>
-            <div class="billed">Includes all future features</div>
-            <a href="subscribe.html?plan=lifetime&amp;period=m" data-plan="lifetime" class="btn btn-ghost btn-block">Get lifetime access</a>
-            <ul>
-              <li><svg class="i"><use href="#i-check"/></svg>Elite features, permanently</li>
-              <li><svg class="i"><use href="#i-check"/></svg>No renewals</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Founding-member badge</li>
-              <li><svg class="i"><use href="#i-check"/></svg>Early access to new markets</li>
+              <li><svg class="i"><use href="#i-check"/></svg>Everything in Premium</li>
             </ul>
           </article>
         </div>
 
-        <div class="compare-wrap">
-          <table class="compare">
-            <thead><tr><th>Compare plans</th><th>Trial</th><th>Starter</th><th>Pro</th><th>Elite</th><th>VIP Desk</th><th>Lifetime</th></tr></thead>
-            <tbody>
-              <tr><td>Signals per day</td><td>3</td><td>6</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td><td>Unlimited</td></tr>
-              <tr><td>Forex</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
-              <tr><td>Metals & indices</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
-              <tr><td>Crypto & energy</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
-              <tr><td>Trade management updates</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
-              <tr><td>API & webhooks</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td><td><svg class="i"><use href="#i-check"/></svg></td></tr>
-              <tr><td>Dedicated analyst</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td class="na">—</td><td><svg class="i"><use href="#i-check"/></svg></td><td class="na">—</td></tr>
-              <tr><td>Support</td><td>Email</td><td>Email</td><td>Chat</td><td>Priority</td><td>24/7 concierge</td><td>Priority</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="plan-note">All plans are in USD. You can cancel a subscription anytime.</p>
+        <p class="plan-note">All amounts are in USD.</p>
       </div>
     </section>
 

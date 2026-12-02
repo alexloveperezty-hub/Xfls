@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const sb = window.BT && window.BT.sb;
   const MIN = (window.BT_CONFIG || {}).MIN_PASSWORD || 10;
-  const PLAN_NAMES = { none: "No plan", trial: "Free trial", starter: "Starter", pro: "Pro", elite: "Elite", vip: "VIP Desk", lifetime: "Lifetime" };
+  const PLAN_NAMES = { none: "No plan", trial: "Free trial", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
   function say(form, text, kind = "error") {
@@ -50,9 +50,8 @@
     $("acctPlan").textContent = PLAN_NAMES[plan] || plan;
     $("acctPlanNote").textContent =
       plan === "trial" ? `Trial ends ${fmtDate(prof.trial_ends_at)}`
-      : plan === "none" ? "Your trial has ended. Choose a plan to keep receiving signals."
-      : plan === "lifetime" ? "Lifetime access"
-      : prof.current_period_end ? `Renews ${fmtDate(prof.current_period_end)}` : "";
+      : plan === "none" ? "Your trial has ended. Choose a plan to continue."
+      : "Active";
 
     // Picked a paid plan at sign-up? Offer to continue with it.
     const plans = (window.BT_CONFIG || {}).PLANS || {};
@@ -60,7 +59,7 @@
       const p = prof.intended_plan;
       const box = document.createElement("p");
       box.className = "form-msg success acct-continue";
-      box.innerHTML = `You picked <strong>${plans[p].name}</strong> when you signed up. <a href="subscribe.html?plan=${p}&period=${p === "lifetime" ? "once" : "m"}">Continue with ${plans[p].name}</a>`;
+      box.innerHTML = `You picked <strong>${plans[p].name}</strong> when you signed up. <a href="subscribe.html?plan=${p}&period=once">Continue with ${plans[p].name}</a>`;
       document.querySelector(".acct-grid").before(box);
     }
 

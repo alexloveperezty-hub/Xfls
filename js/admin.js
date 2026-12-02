@@ -18,8 +18,7 @@
 
   const KIND = { starting: "Starting", credit: "Credit", debit: "Debit", adjustment: "Set balance", withdrawal: "Withdrawal (demo)" };
   const REASON = { sl: "Stop loss", tp: "Take profit", stop_out: "Stop out", stop_copy: "Copy stopped", manual: "Closed", admin: "Closed by admin" };
-  const PLAN = { none: "No plan", trial: "Free trial", starter: "Starter", pro: "Pro", elite: "Elite", vip: "VIP Desk", lifetime: "Lifetime" };
-  const PERIOD = { m: "monthly", q: "quarterly", y: "yearly", once: "one-time" };
+  const PLAN = { none: "No plan", trial: "Free trial", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
 
   const S = { me: null, accounts: [], admins: [], networks: {}, funding: [], settings: null, current: null, mode: "credit",
     quotes: {}, open: [] };   // live: server quotes by symbol + every open trade (admins can read all)
@@ -50,8 +49,7 @@
     const p = planOf(r);
     if (p === "trial") return `Free trial until ${day(r.trial_ends_at)}`;
     if (p === "none") return r.plan === "trial" ? `No plan (trial ended ${day(r.trial_ends_at)})` : "No plan";
-    if (p === "lifetime") return "Lifetime";
-    return `${PLAN[p] || p}, ${PERIOD[r.billing_period] || ""}${r.current_period_end ? ` until ${day(r.current_period_end)}` : ""}`;
+    return PLAN[p] || p;
   }
 
   // ---------- Live P&L ----------
@@ -205,8 +203,7 @@
     if (!refresh || !$("planForm").contains(document.activeElement)) {
       const p = planOf(r);
       $("planSel").value = p;
-      $("periodSel").value = ["m", "q", "y"].includes(r.billing_period) ? r.billing_period : "m";
-      const end = p === "trial" ? r.trial_ends_at : ["starter", "pro", "elite", "vip"].includes(p) ? r.current_period_end : null;
+      const end = p === "trial" ? r.trial_ends_at : null;
       $("planUntil").value = end && new Date(end) > new Date() ? isoDay(end) : "";
       planFields();
     }
@@ -288,15 +285,13 @@
     $("fundGo").textContent = { credit: "Credit account", debit: "Debit account", set: "Set balance" }[m];
   }
   function planFields() {
-    const p = $("planSel").value, paid = ["starter", "pro", "elite", "vip"].includes(p);
-    $("periodField").hidden = !paid;
-    $("untilField").hidden = !(paid || p === "trial");
-    $("untilLabel").textContent = p === "trial" ? "Trial ends on" : "Paid until";
+    const p = $("planSel").value;
+    $("untilField").hidden = p !== "trial";
+    $("untilLabel").textContent = "Trial ends on";
     $("planHint").textContent =
       p === "trial" ? "Leave the date empty for 7 days from today."
-      : paid ? "Leave the date empty for one billing period from today. No payment is taken."
-      : p === "lifetime" ? "Lifetime never expires."
-      : "Removes the user's plan straight away.";
+      : p === "none" ? "Removes the user's plan straight away."
+      : "Account plans don't expire. No payment is taken.";
   }
 
   // ---------- Events ----------
@@ -355,14 +350,14 @@
     $("planForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const r = S.current; if (!r) return;
-      const plan = $("planSel").value, paid = ["starter", "pro", "elite", "vip"].includes(plan);
+      const plan = $("planSel").value;
       const d = $("planUntil").value;
       // End of the chosen day, so "today" isn't already in the past
-      const until = (paid || plan === "trial") && d ? new Date(d + "T23:59:59").toISOString() : null;
+      const until = plan === "trial" && d ? new Date(d + "T23:59:59").toISOString() : null;
       if (until && new Date(until) <= new Date()) return say("The end date must be in the future.");
       if (plan === "none" && !confirm(`Remove ${r.email}'s plan?`)) return;
       busy($("planGo"), async () => {
-        const { error } = await sb.rpc("admin_set_plan", { p_user: r.user_id, p_plan: plan, p_period: paid ? $("periodSel").value : null, p_until: until });
+        const { error } = await sb.rpc("admin_set_plan", { p_user: r.user_id, p_plan: plan, p_period: null, p_until: until });
         if (error) return say(errText(error));
         await reload();
         say(`Plan saved: ${S.current ? planText(S.current) : PLAN[plan]}.`, "success");

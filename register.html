@@ -68,11 +68,18 @@
         <button type="submit" class="btn btn-primary btn-block">Create account</button>
       </form>
 
-      <div id="registerDone" class="auth-done" hidden>
+      <form id="verifyForm" class="auth-done" method="post" action="#" novalidate hidden>
         <p><strong>Check your inbox.</strong></p>
-        <p class="muted small">We sent a confirmation link to <span data-email class="mono"></span>. Click it to activate your account.</p>
-        <button type="button" id="resendBtn" class="btn btn-ghost btn-block">Resend email</button>
-      </div>
+        <p class="muted small">We sent a verification code to <span data-email class="mono"></span>. Enter it below to activate your account.</p>
+        <div class="field">
+          <label for="code">Verification code</label>
+          <input id="code" name="code" type="text" class="code-input mono" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required />
+          <p class="field-error"></p>
+        </div>
+        <p class="form-msg" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Verify</button>
+        <button type="button" id="resendBtn" class="btn btn-ghost btn-block">Resend code</button>
+      </form>
 
       <p class="auth-alt small">Already have an account? <a href="login.html">Log in</a></p>
     </div>
