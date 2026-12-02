@@ -1,7 +1,7 @@
 # Mock withdrawals: design notes
 
 > **Status (2 Dec 2026): built, in a simpler instant form.** What shipped is in
-> `supabase/migrations/20261202040000_withdrawals_managers.sql`, the **Withdraw**
+> `supabase/migrations/20261202005236_withdrawals_managers.sql`, the **Withdraw**
 > tab in `trade.html` / `js/trade.js`, and the admin modal's History tab. It
 > differs from the design below like this:
 >
@@ -29,12 +29,12 @@ already uses.
 
 | Existing piece | Where | What withdrawals use it for |
 |---|---|---|
-| `practice_funding` ledger | `20261202010000_practice_funding.sql` | A paid-out withdrawal is just one more ledger row with a negative amount. |
+| `practice_funding` ledger | `20261202001808_practice_funding.sql` | A paid-out withdrawal is just one more ledger row with a negative amount. |
 | Balance rule: funding + closed P&L | `practice_stats()`, `js/trade.js` `totals()` | The balance falls automatically once the withdrawal row exists. Nothing else changes. |
-| Free-margin check | `practice_open()` in `20261202020000_server_market.sql` | Must also subtract money that's waiting to be withdrawn, so it can't be traded with. |
+| Free-margin check | `practice_open()` in `20261202001915_server_market.sql` | Must also subtract money that's waiting to be withdrawn, so it can't be traded with. |
 | Row lock on `practice_accounts` | `practice_open()` (`for update`) | The same lock stops a withdrawal and a trade spending the same dollars at once. |
 | `assert_admin()` and the admin page | funding migration, `js/admin.js` | Admins approve or reject requests. |
-| Freeze flag | `practice_accounts.frozen` (`20261202030000_admin_controls.sql`) | Frozen accounts can't request withdrawals. |
+| Freeze flag | `practice_accounts.frozen` (`20261202001945_admin_controls.sql`) | Frozen accounts can't request withdrawals. |
 | Server prices | `market_close_px()` | Values open positions when working out how much can be withdrawn. |
 
 Rule of thumb: **the ledger is the only thing that changes a balance.**
