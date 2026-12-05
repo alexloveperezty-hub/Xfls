@@ -37,9 +37,28 @@
 
   <main class="auth">
     <div class="auth-card">
-      <h1>Reset your password</h1>
-      <p class="muted small">Password resets now use a code sent to your email instead of a link.</p>
-      <a href="forgot.html" class="btn btn-primary btn-block">Get a reset code</a>
+      <h1>Set a new password</h1>
+      <p id="resetWaiting" class="muted small">Checking your reset link…</p>
+
+      <form id="resetForm" method="post" action="#" novalidate hidden>
+        <input name="username" type="email" autocomplete="username" hidden />
+        <div class="field">
+          <label for="password">New password</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" required />
+            <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <p class="field-hint">At least 10 characters.</p>
+          <p class="field-error"></p>
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm new password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" required />
+          <p class="field-error"></p>
+        </div>
+        <p class="form-msg" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Save password</button>
+      </form>
     </div>
   </main>
 
@@ -48,5 +67,6 @@
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/shell.js"></script>
-  </body>
+  <script src="js/auth.js"></script>
+</body>
 </html>

@@ -36,6 +36,7 @@
     if (!n || !/^[a-z0-9_\-./?=&#]+$/i.test(n) || n.startsWith("//") || /^[a-z]+:/i.test(n)) return fallback;
     return n;
   }
+  const siteUrl = (page) => new URL(page, location.href).href;
 
   function requireConfig(form) {
     if (sb()) return true;
@@ -74,66 +75,34 @@
       busy(reg, true, "Creating account…");
       const { data, error } = await sb().auth.signUp({
         email, password: pw,
-        options: { data: { full_name: name, intended_plan: plan || null } },
+        options: { emailRedirectTo: siteUrl("account.html"), data: { full_name: name, intended_plan: plan || null } },
       });
       busy(reg, false);
       if (error) { say(reg, error.message || "Couldn't create the account. Try again."); return; }
 
       if (data.session) { location.href = "account.html"; return; }   // email confirmation turned off
-      showVerify(email);
+      reg.hidden = true;
+      const done = $("registerDone");
+      done.hidden = false;
+      done.querySelector("[data-email]").textContent = email;
+      wireResend($("resendBtn"), email);
     });
-
-    // Came from login with an unverified email: register.html?verify=<email>
-    const pending = new URLSearchParams(location.search).get("verify");
-    if (pending && EMAIL_RE.test(pending)) showVerify(pending, true);
   }
 
-  // ---------- verification code ----------
-  // The "Confirm signup" email template must contain {{ .Token }} (the code).
-  function showVerify(email, sendNow = false) {
-    const form = $("verifyForm");
-    if (!form) return;
-    if (reg) reg.hidden = true;
-    form.hidden = false;
-    form.querySelector("[data-email]").textContent = email;
-    const code = form.elements.code;
-    code.value = ""; code.focus();
-    code.addEventListener("input", () => { code.value = code.value.replace(/\D/g, "").slice(0, 10); });
-    wireResend($("resendBtn"), email, sendNow);
-
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      say(form, "");
-      const token = code.value.trim();
-      if (!fieldError(code, /^\d{6,10}$/.test(token) ? "" : "Enter the code from the email.")) return;
-      if (!requireConfig(form)) return;
-      busy(form, true, "Checking…");
-      const { error } = await sb().auth.verifyOtp({ email, token, type: "signup" });
-      busy(form, false);
-      if (error) { fieldError(code, "That code is wrong or has expired. Check the email or resend a new code."); return; }
-      say(form, "Email verified. Taking you to your account…", "success");
-      setTimeout(() => (location.href = nextUrl()), 800);
-    };
-  }
-
-  function wireResend(btn, email, sendNow = false) {
-    const send = () => sb() && sb().auth.resend({ type: "signup", email });
-    if (sendNow) send();
-    cooldown(btn, send);
-  }
-
-  // Resend button with a 60 s cooldown. Starts cooling down straight away.
-  function cooldown(btn, send) {
+  function wireResend(btn, email) {
     if (!btn) return;
     let left = 0, timer;
     const tick = () => {
       btn.disabled = left > 0;
-      btn.textContent = left > 0 ? `Resend code (${left}s)` : "Resend code";
+      btn.textContent = left > 0 ? `Resend email (${left}s)` : "Resend email";
       if (left-- <= 0) clearInterval(timer);
     };
     const cool = () => { left = 60; clearInterval(timer); tick(); timer = setInterval(tick, 1000); };
     cool();
-    btn.onclick = async () => { await send(); cool(); };
+    btn.onclick = async () => {
+      await sb().auth.resend({ type: "signup", email, options: { emailRedirectTo: siteUrl("account.html") } });
+      cool();
+    };
   }
 
   // ---------- login ----------
@@ -163,9 +132,8 @@
       busy(login, false);
       if (error) {
         if (/confirm/i.test(error.message)) {
-          // Not verified yet: send a fresh code and go to the code screen.
-          const next = new URLSearchParams(location.search).get("next");
-          location.href = `register.html?verify=${encodeURIComponent(email)}` + (next ? `&next=${encodeURIComponent(next)}` : "");
+          say(login, "Please confirm your email first. Check your inbox for the link.");
+          const r = $("loginResend"); r.hidden = false; wireResend(r, email);
         } else {
           say(login, "Email or password is incorrect.");   // generic: don't reveal which emails exist
         }
@@ -175,52 +143,52 @@
     });
   }
 
-  // ---------- forgot password (code) ----------
-  // The "Reset password" email template must contain {{ .Token }} (the code).
+  // ---------- forgot password ----------
   const forgot = $("forgotForm");
-  const resetCode = $("resetCodeForm");
-  if (forgot && resetCode) {
-    let email = "";
-    const send = () => sb().auth.resetPasswordForEmail(email);
-
+  if (forgot) {
     forgot.addEventListener("submit", async (e) => {
       e.preventDefault();
       say(forgot, "");
-      email = forgot.elements.email.value.trim();
+      const email = forgot.elements.email.value.trim();
       if (!fieldError(forgot.elements.email, EMAIL_RE.test(email) ? "" : "Enter a valid email address.")) return;
       if (!requireConfig(forgot)) return;
       busy(forgot, true, "Sending…");
-      await send();                       // same message either way: don't reveal which emails exist
+      await sb().auth.resetPasswordForEmail(email, { redirectTo: siteUrl("reset.html") });
       busy(forgot, false);
-      forgot.hidden = true;
-      $("forgotIntro").hidden = true;
-      resetCode.hidden = false;
-      resetCode.querySelector("[data-email]").textContent = email;
-      resetCode.elements.username.value = email;   // so password managers update the right entry
-      resetCode.elements.code.focus();
-      cooldown($("resetResend"), send);
+      say(forgot, "If an account exists for that email, we've sent a reset link.", "success");
+      forgot.reset();
     });
+  }
 
-    const code = resetCode.elements.code;
-    code.addEventListener("input", () => { code.value = code.value.replace(/\D/g, "").slice(0, 10); });
+  // ---------- reset password (arrived from the email link) ----------
+  const reset = $("resetForm");
+  if (reset) {
+    const waiting = $("resetWaiting");
+    const show = (session) => {
+      if (!session) return;
+      waiting.hidden = true; reset.hidden = false;
+      reset.elements.username.value = session.user.email;     // hidden field so password managers update the right entry
+    };
+    if (sb()) {
+      sb().auth.onAuthStateChange((evt, session) => { if (evt === "PASSWORD_RECOVERY" || session) show(session); });
+      sb().auth.getSession().then(({ data }) => show(data.session));
+      setTimeout(() => { if (reset.hidden) waiting.textContent = "This reset link is invalid or has expired. Request a new one from the forgot-password page."; }, 4000);
+    } else {
+      waiting.textContent = "Supabase isn't connected yet. Add your project URL and anon key in js/config.js.";
+    }
 
-    resetCode.addEventListener("submit", async (e) => {
+    reset.addEventListener("submit", async (e) => {
       e.preventDefault();
-      say(resetCode, "");
-      const token = code.value.trim();
-      const pw = resetCode.elements.password.value;
-      let ok = fieldError(code, /^\d{6,10}$/.test(token) ? "" : "Enter the code from the email.");
-      ok = fieldError(resetCode.elements.password, pw.length >= MIN ? "" : `Use at least ${MIN} characters.`) && ok;
-      ok = fieldError(resetCode.elements.confirm, resetCode.elements.confirm.value === pw ? "" : "Passwords don't match.") && ok;
+      say(reset, "");
+      const pw = reset.elements.password.value;
+      let ok = fieldError(reset.elements.password, pw.length >= MIN ? "" : `Use at least ${MIN} characters.`);
+      ok = fieldError(reset.elements.confirm, reset.elements.confirm.value === pw ? "" : "Passwords don't match.") && ok;
       if (!ok) return;
-
-      busy(resetCode, true, "Saving…");
-      const v = await sb().auth.verifyOtp({ email, token, type: "recovery" });
-      if (v.error) { busy(resetCode, false); fieldError(code, "That code is wrong or has expired. Resend a new code."); return; }
+      busy(reset, true, "Saving…");
       const { error } = await sb().auth.updateUser({ password: pw });
-      busy(resetCode, false);
-      if (error) { say(resetCode, error.message || "Couldn't update the password."); return; }
-      say(resetCode, "Password updated. Taking you to your account…", "success");
+      busy(reset, false);
+      if (error) { say(reset, error.message || "Couldn't update the password."); return; }
+      say(reset, "Password updated. Taking you to your account…", "success");
       setTimeout(() => (location.href = "account.html"), 1200);
     });
   }

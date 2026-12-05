@@ -560,7 +560,6 @@ details p { color: var(--muted); margin-top: 10px; }
 .auth-alt a:hover, .field-row a:hover, .check a:hover { text-decoration: underline; }
 .auth-done { display: grid; gap: 10px; }
 .auth-done strong { color: var(--heading); }
-.field input.code-input { font-size: 1.5rem; letter-spacing: .35em; text-align: center; font-family: var(--mono); }
 @media (max-width: 560px) { .auth { padding: 32px 0 56px; } .auth-card { padding: 28px 20px; } .auth-back { display: none; } }
 
 .field { display: grid; gap: 6px; margin-bottom: 16px; }
