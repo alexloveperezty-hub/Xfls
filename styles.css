@@ -454,14 +454,6 @@ details p { color: var(--muted); margin-top: 10px; }
 .footer-grid .logo { margin-bottom: 14px; }
 .footer .muted { color: #8e9bb5; }
 .footer-bottom { margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--navy-line); display: flex; flex-direction: column; gap: 10px; }
-.test-notice { color: #f5b942; font-size: .9rem; font-weight: 500; }
-
-/* Fixed "test site" strip pinned to the bottom of the viewport */
-.test-strip { position: fixed; left: 0; right: 0; bottom: 0; z-index: 200; background: #f5b942; color: #1a1300; font-size: .85rem; line-height: 1.4; text-align: center; padding: 8px 16px; box-shadow: 0 -2px 8px rgba(0,0,0,.15); }
-.test-strip strong { letter-spacing: .08em; }
-/* Page padding for the strip is set by js/test-banner.js; this is the no-JS fallback. */
-@media (max-width: 560px) { .test-strip { font-size: .78rem; } }
-
 /* Toasts */
 .toasts { position: fixed; left: 20px; bottom: 60px; z-index: 100; display: flex; flex-direction: column-reverse; gap: 10px; width: min(360px, calc(100% - 40px)); pointer-events: none; }
 .toast { pointer-events: auto; background: var(--toast-bg); backdrop-filter: blur(10px); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; display: grid; grid-template-columns: 36px 1fr auto; gap: 12px; align-items: center; box-shadow: var(--shadow); animation: toastIn .2s ease-out; }
@@ -620,7 +612,7 @@ form .btn-block + .btn-block { margin-top: 10px; }
 .pay-head h2 { font-size: 1.25rem; color: var(--heading); }
 .pay-close { background: none; border: 0; color: var(--muted); font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 2px 8px; }
 .pay-close:hover { color: var(--heading); }
-.pay-demo { background: #f5b942; color: #1a1300; padding: 10px 12px; font-size: .875rem; line-height: 1.5; }
+.pay-demo { background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 10px 12px; font-size: .875rem; line-height: 1.5; }
 .pay-amount { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .pay-amount > div { display: grid; }
 .pay-amount .mono { color: var(--heading); font-weight: 500; }
