@@ -43,16 +43,15 @@
     try { history.replaceState(null, "", `?plan=${planKey}&period=${period}`); } catch (_) { /* not allowed on some origins */ }
   }
 
-  // ---- Payment hook ---------------------------------------------------------
-  // Opens the crypto payment modal. This is a demo: the addresses are
-  // placeholders, nothing is processed, and the plan is not changed.
-  const DEMO_WALLETS = [
-    { coin: "Bitcoin",  ticker: "BTC",  network: "Bitcoin",        address: "XXXXXX-PLACEHOLDER-BTC-ADDRESS" },
-    { coin: "Ethereum", ticker: "ETH",  network: "Ethereum (ERC-20)", address: "XXXXXX-PLACEHOLDER-ETH-ADDRESS" },
-    { coin: "Tether",   ticker: "USDT", network: "Tron (TRC-20)",  address: "XXXXXX-PLACEHOLDER-USDT-TRC20" },
-    { coin: "Tether",   ticker: "USDT", network: "Ethereum (ERC-20)", address: "XXXXXX-PLACEHOLDER-USDT-ERC20" },
-    { coin: "Solana",   ticker: "SOL",  network: "Solana",         address: "XXXXXX-PLACEHOLDER-SOL-ADDRESS" },
-    { coin: "Litecoin", ticker: "LTC",  network: "Litecoin",       address: "XXXXXX-PLACEHOLDER-LTC-ADDRESS" },
+  // ---- Payment display ------------------------------------------------------
+  // Placeholder addresses only. Payment processing is not
+  // connected yet, so the modal must continue to tell visitors not to send funds.
+  const PAYMENT_WALLETS = [
+    { coin: "Bitcoin",  ticker: "BTC",  network: "Bitcoin",             address: "XXXXXX-PLACEHOLDER-BTC-ADDRESS" },
+    { coin: "Tether",   ticker: "USDT", network: "Tron (TRC-20)",        address: "XXXXXX-PLACEHOLDER-USDT-TRC20" },
+    { coin: "Solana",   ticker: "SOL",  network: "Solana",              address: "XXXXXX-PLACEHOLDER-SOL-ADDRESS" },
+    { coin: "Ethereum", ticker: "ETH",  network: "Ethereum (ERC-20)",   address: "XXXXXX-PLACEHOLDER-ETH-ADDRESS" },
+    { coin: "BNB",      ticker: "BNB",  network: "BNB Smart Chain (BEP-20)", address: "XXXXXX-PLACEHOLDER-BNB-ADDRESS" },
   ];
 
   async function copyText(text) {
@@ -74,14 +73,14 @@
         <h2 id="payTitle">Pay with crypto</h2>
         <button type="button" class="pay-close" aria-label="Close">&times;</button>
       </div>
-      <p class="pay-demo" role="note"><strong>This is a demo.</strong> No payment is processed, these addresses are placeholders, and your plan will not change. Do not send any funds.</p>
+      <p class="pay-demo" role="note"><strong>Payments are not active yet.</strong> Payment processing is not connected, and transfers will not activate or change your plan. Do not send funds until payment processing is enabled.</p>
       <div class="pay-amount">
         <div><span class="muted small">Amount</span><span class="mono" data-amount></span></div>
         <button type="button" class="btn btn-ghost pay-copy" data-copy-amount>Copy</button>
       </div>
       <label class="pay-label" for="payCoin">Coin and network</label>
       <select id="payCoin" class="pay-select">
-        ${DEMO_WALLETS.map((w, i) => `<option value="${i}">${w.coin} (${w.ticker}) · ${w.network}</option>`).join("")}
+        ${PAYMENT_WALLETS.map((w, i) => `<option value="${i}">${w.coin} (${w.ticker}) · ${w.network}</option>`).join("")}
       </select>
       <div class="pay-addr">
         <span class="muted small">Wallet address</span>
@@ -93,12 +92,12 @@
 
     const status = dlg.querySelector(".pay-status");
     const sel = dlg.querySelector("#payCoin");
-    const showAddr = () => { dlg.querySelector("[data-address]").textContent = DEMO_WALLETS[sel.value].address; status.textContent = ""; };
+    const showAddr = () => { dlg.querySelector("[data-address]").textContent = PAYMENT_WALLETS[sel.value].address; status.textContent = ""; };
     sel.addEventListener("change", showAddr);
     showAddr();
 
     const flash = async (text, label) => { status.textContent = (await copyText(text)) ? `${label} copied.` : "Couldn't copy. Select and copy it manually."; };
-    dlg.querySelector("[data-copy-address]").addEventListener("click", () => flash(DEMO_WALLETS[sel.value].address, "Address"));
+    dlg.querySelector("[data-copy-address]").addEventListener("click", () => flash(PAYMENT_WALLETS[sel.value].address, "Address"));
     dlg.querySelector("[data-copy-amount]").addEventListener("click", () => flash(dlg.dataset.amount, "Amount"));
     dlg.querySelector(".pay-close").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // click on backdrop
