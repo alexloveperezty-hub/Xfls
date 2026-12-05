@@ -44,14 +44,14 @@
   }
 
   // ---- Payment display ------------------------------------------------------
-  // These are the designated receiving addresses. Payment processing is not
+  // Placeholder addresses only. Payment processing is not
   // connected yet, so the modal must continue to tell visitors not to send funds.
   const PAYMENT_WALLETS = [
-    { coin: "Bitcoin",  ticker: "BTC",  network: "Bitcoin",             address: "bc1q50z9ua80nn2y85dre6y6ucvgf3c6q9pgej5ahn" },
-    { coin: "Tether",   ticker: "USDT", network: "Tron (TRC-20)",        address: "TW9rjivivxnqgMDKKbyLUbPemTdFFbLs1o" },
-    { coin: "Solana",   ticker: "SOL",  network: "Solana",              address: "YE7JK2YAogm5cAEPmEDdfa7k8xCqrcUwLr1iAUJtphR" },
-    { coin: "Ethereum", ticker: "ETH",  network: "Ethereum (ERC-20)",   address: "0x1a41dBb88a11537363CF621d121687a6231aD267" },
-    { coin: "BNB",      ticker: "BNB",  network: "BNB Smart Chain (BEP-20)", address: "0x1a41dBb88a11537363CF621d121687a6231aD267" },
+    { coin: "Bitcoin",  ticker: "BTC",  network: "Bitcoin",             address: "XXXXXX-PLACEHOLDER-BTC-ADDRESS" },
+    { coin: "Tether",   ticker: "USDT", network: "Tron (TRC-20)",        address: "XXXXXX-PLACEHOLDER-USDT-TRC20" },
+    { coin: "Solana",   ticker: "SOL",  network: "Solana",              address: "XXXXXX-PLACEHOLDER-SOL-ADDRESS" },
+    { coin: "Ethereum", ticker: "ETH",  network: "Ethereum (ERC-20)",   address: "XXXXXX-PLACEHOLDER-ETH-ADDRESS" },
+    { coin: "BNB",      ticker: "BNB",  network: "BNB Smart Chain (BEP-20)", address: "XXXXXX-PLACEHOLDER-BNB-ADDRESS" },
   ];
 
   async function copyText(text) {
