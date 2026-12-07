@@ -92,7 +92,7 @@
 
   // ---------- Crypto wallet deposit address picker ----------
   function fundWallet() {
-    const dlg = $("fundModal"), chips = $("fwChips"), custom = $("fwCustom");
+    const dlg = $("fundModal"), choiceDlg = $("fundChoiceModal"), chips = $("fwChips"), custom = $("fwCustom");
     const crypto = $("fwCrypto"), chain = $("fwChain"), addressWrap = $("fwAddressWrap");
     const address = $("fwAddress"), copy = $("fwCopy"), status = $("fwCopyStatus"), err = $("fwErr");
     const wallets = Array.isArray((window.BT_CONFIG || {}).DEPOSIT_WALLETS)
@@ -177,17 +177,22 @@
       }
     });
 
-    const open = () => {
+    const openCrypto = () => {
+      choiceDlg.close();
       amount = 100; custom.value = "";
       selectAmount(chips.querySelector('[data-amt="100"]')); showAmount();
       crypto.value = ""; updateChains();
       setError(validWallets.length ? "" : "Deposit addresses have not been configured yet.");
       dlg.showModal();
     };
-    $("openFund").addEventListener("click", open);
+    const openChoice = () => choiceDlg.showModal();
+    $("openFund").addEventListener("click", openChoice);
+    $("openCryptoFunding").addEventListener("click", openCrypto);
+    choiceDlg.querySelectorAll("[data-choice-close]").forEach((b) => b.addEventListener("click", () => choiceDlg.close()));
+    choiceDlg.addEventListener("click", (e) => { if (e.target === choiceDlg) choiceDlg.close(); });
     dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    if (location.hash === "#fund") open();
+    if (location.hash === "#fund") openChoice();
   }
 
   function settingsPanel() {
@@ -211,6 +216,26 @@
     });
     if (location.hash === "#settings") open();
     if (location.hash === "#security") open("tabSecurity");
+  }
+
+  function setManagerFundingContact(contact) {
+    const action = $("contactManagerAction"), unavailable = $("managerUnavailable");
+    const raw = String(contact || "").trim();
+    if (!raw) { action.hidden = true; unavailable.hidden = false; return; }
+    let href = "";
+    if (/^(https?:\/\/)?(t\.me|telegram\.me)\//i.test(raw) || /^@[a-z0-9_]{5,}$/i.test(raw)) {
+      href = raw.startsWith("http") ? raw : "https://t.me/" + raw.replace(/^@/, "").replace(/^(t\.me|telegram\.me)\//i, "");
+    } else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)) {
+      href = "mailto:" + raw;
+    } else {
+      const phone = raw.replace(/[^+\d]/g, "");
+      if (phone.length >= 7) href = "tel:" + phone;
+    }
+    if (!href) { action.hidden = true; unavailable.hidden = false; return; }
+    action.href = href;
+    if (/^https?:/.test(href)) { action.target = "_blank"; action.rel = "noopener noreferrer"; }
+    else { action.removeAttribute("target"); action.removeAttribute("rel"); }
+    action.hidden = false; unavailable.hidden = true;
   }
 
   async function start() {
@@ -246,10 +271,11 @@
       // No manager assigned: hide the card rather than show an empty one.
       $("acctMgrCard").hidden = !has;
       document.querySelector(".ac-grid").classList.toggle("no-mgr", !has);
-      if (!has) return;
+      if (!has) { setManagerFundingContact(""); return; }
       $("acctMgr").textContent = m.name;
       $("acctMgrAvatar").textContent = initial(m.name);
       $("acctMgrContact").textContent = m.contact || "";
+      setManagerFundingContact(m.contact);
     });
 
     settingsPanel();

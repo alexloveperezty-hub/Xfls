@@ -674,6 +674,19 @@ form .btn-block + .btn-block { margin-top: 10px; }
 .ac-go:hover { color: var(--accent-strong); }
 .ac-go:hover .i { transform: translateX(3px); color: var(--accent-strong); }
 
+/* Account funding method chooser */
+.fund-choice { gap: 12px; }
+.fund-choice-option { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; padding: 16px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); text-align: left; text-decoration: none; font: inherit; cursor: pointer; transition: border-color .15s, background .15s, transform .08s; }
+.fund-choice-option:hover { border-color: var(--accent); background: var(--card-2); }
+.fund-choice-option:active { transform: scale(.99); }
+.fund-choice-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fund-choice-option span:first-child { display: grid; gap: 4px; }
+.fund-choice-option b { color: var(--heading); font-size: .95rem; }
+.fund-choice-option small { color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.fund-choice-option > span:last-child { color: var(--accent-strong); font-size: 1.25rem; }
+.fund-choice-option[hidden], .fund-choice-note[hidden] { display: none; }
+.fund-choice-note { color: var(--muted); font-size: .82rem; line-height: 1.5; padding: 0 2px; }
+
 /* Crypto deposit picker */
 .fw-step { display: grid; gap: 14px; }
 .fw-step[hidden] { display: none; }
@@ -902,16 +915,3 @@ form .btn-block + .btn-block { margin-top: 10px; }
 .wd-input { width: 100%; font: inherit; font-family: var(--mono); font-size: .9rem; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 0; padding: 10px 12px; }
 .wd-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .wd-addr { font-family: var(--mono); font-size: .8rem; }
-
-/* Three-step crypto payment guidance and plan address selector */
-.plan-pay-guide { display: grid; gap: 9px; padding: 14px 15px; border: 1px solid var(--line); background: var(--bg-2); }
-.plan-pay-guide h3 { color: var(--heading); font-size: .9rem; font-weight: 650; }
-.plan-pay-guide ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
-.plan-pay-guide li { padding-left: 2px; }
-.plan-pay-guide li b { color: var(--heading); font-weight: 600; }
-.fw-guide { margin: 0 0 2px; }
-.plan-wallet-picker { display: grid; gap: 10px; padding-top: 5px; }
-.plan-wallet-picker h3 { color: var(--heading); font-size: 1rem; }
-.plan-wallet-picker > .muted { margin-top: -6px; }
-.plan-wallet-picker .pay-label { margin-bottom: -5px; }
-.plan-payment-note { line-height: 1.5; }

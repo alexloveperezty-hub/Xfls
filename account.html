@@ -72,7 +72,7 @@
             <div class="ac-wallet-main">
               <span class="ac-label">Wallet balance</span>
               <div class="ac-balance mono" id="acctBalance">$0.00</div>
-              <span class="ac-sub" id="acctBalanceSub">Practice account · USD</span>
+              <span class="ac-sub" id="acctBalanceSub">Your Trading Account · USD</span>
             </div>
             <dl class="ac-stats">
               <div><dt>Net P&amp;L</dt><dd class="mono" id="acctNet">$0.00</dd></div>
@@ -80,7 +80,7 @@
               <div><dt>Win rate</dt><dd class="mono" id="acctWin">—</dd></div>
             </dl>
             <div class="ac-wallet-cta">
-              <button type="button" class="btn btn-primary" id="openFund">Fund wallet</button>
+              <button type="button" class="btn btn-primary" id="openFund">Fund</button>
               <a href="trade.html" class="btn btn-ghost">Start trading</a>
             </div>
           </div>
@@ -114,7 +114,7 @@
 
         <section class="ac-card ac-links">
           <div class="ac-card-head"><h2>Go to</h2></div>
-          <a href="trade.html" class="ac-go"><span><b>Trading</b><em>Open trades on live prices</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="trade.html" class="ac-go"><span><b>Your Trading Account</b><em>Open and manage your trades</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a href="trade.html#copy" class="ac-go"><span><b>Copy trading</b><em>Follow a strategy</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a href="index.html#signals" class="ac-go"><span><b>Signals</b><em>The live feed</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           <a href="markets.html" class="ac-go"><span><b>Markets</b><em>Prices across every market</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -122,6 +122,24 @@
       </div>
     </div>
   </main>
+
+  <!-- Choose how to fund the trading account -->
+  <dialog class="pay-modal fund-choice" id="fundChoiceModal" aria-labelledby="fundChoiceTitle">
+    <div class="pay-head">
+      <h2 id="fundChoiceTitle">Fund your account</h2>
+      <button type="button" class="pay-close" data-choice-close aria-label="Close">&times;</button>
+    </div>
+    <p class="fw-lead">Choose how you would like your trading account funded.</p>
+    <a class="fund-choice-option" id="contactManagerAction" href="#" hidden>
+      <span><b>Contact an Admin / Manager</b><small>Request funding directly from your assigned account manager.</small></span>
+      <span aria-hidden="true">→</span>
+    </a>
+    <p class="fund-choice-note" id="managerUnavailable">Your account manager's contact details are not available yet. Please check the Account Manager section or contact support.</p>
+    <button type="button" class="fund-choice-option" id="openCryptoFunding">
+      <span><b>Fund with Cryptocurrency</b><small>Choose an amount, crypto and network, then copy the receiving address.</small></span>
+      <span aria-hidden="true">→</span>
+    </button>
+  </dialog>
 
   <!-- Crypto deposit address picker -->
   <dialog class="pay-modal fw" id="fundModal" aria-labelledby="fwTitle">
