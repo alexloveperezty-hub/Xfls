@@ -126,6 +126,7 @@
     const { data } = await sb.from("practice_funding").select("kind").order("id", { ascending: false }).limit(1).maybeSingle();
     const kind = data && data.kind;
     if (kind === "withdrawal") note(`Demo withdrawal of ${usd(-d)} recorded.`);
+    else if (kind === "topup") note(`Wallet funded: ${usd(d)} added.`);
     else if (d > 0) note(`Your account was credited ${usd(d)}.`);
     else note(`Your account manager adjusted your balance by ${usd(d, true)}.`, "error");
   }
@@ -301,8 +302,8 @@
     const broke = !never && !open().length && t.balance < 1;
     const uf = $("trUnfunded");
     uf.hidden = S.frozen || !(never || broke);
-    if (never) uf.textContent = `Your practice account has no funds yet. Contact your account manager, ${mgrLabel()}, to have it funded.`;
-    else if (broke) uf.textContent = `Your balance is ${usd(t.balance)}, so you can't open trades. Contact your account manager, ${mgrLabel()}, for a top-up.`;
+    if (never) uf.innerHTML = `Your wallet has no funds yet. <a href="account.html#fund">Fund your wallet</a> to start trading.`;
+    else if (broke) uf.innerHTML = `Your balance is ${usd(t.balance)}, so you can't open trades. <a href="account.html#fund">Fund your wallet</a> to keep trading.`;
     const fz = $("trFrozen");
     fz.hidden = !S.frozen;
     if (S.frozen) fz.textContent = "Trading is paused on your account by an admin. You can close open positions but can't open new ones." + (S.frozenReason ? ` Reason: ${S.frozenReason}.` : "") + ` Questions? Contact your account manager, ${mgrLabel()}.`;

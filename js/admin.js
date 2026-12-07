@@ -16,7 +16,7 @@
   const px = (n) => { const v = Number(n); return v.toLocaleString("en-US", { maximumFractionDigits: v >= 1000 ? 1 : v >= 10 ? 3 : 5 }); };
   const isoDay = (d) => new Date(d).toISOString().slice(0, 10);
 
-  const KIND = { starting: "Starting", credit: "Credit", debit: "Debit", adjustment: "Set balance", withdrawal: "Withdrawal (demo)" };
+  const KIND = { starting: "Starting", credit: "Credit", debit: "Debit", adjustment: "Set balance", withdrawal: "Withdrawal (demo)", topup: "Top-up (by user)" };
   const REASON = { sl: "Stop loss", tp: "Take profit", stop_out: "Stop out", stop_copy: "Copy stopped", manual: "Closed", admin: "Closed by admin" };
   const PLAN = { none: "No plan", trial: "Free trial", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
 

@@ -18,18 +18,19 @@
     box.className = "form-msg" + (text ? " " + kind : "");
   }
 
-  // Count the balance up from 0 on first paint.
-  function countTo(el, value) {
-    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || !value) { el.textContent = usd(value); return; }
-    const t0 = performance.now(), dur = 900;
+  const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Count a number from one value to another (first paint: from 0).
+  function countTo(el, value, from = 0, dur = 900) {
+    if (reduceMotion() || value === from) { el.textContent = usd(value); return; }
+    const t0 = performance.now();
     const step = (t) => {
       const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = usd(value * e);
+      el.textContent = usd(from + (value - from) * e);
       if (k < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
+  let balance = 0;
 
   function setName(name) {
     $("acctHello").textContent = name ? `Welcome back, ${name.split(" ")[0]}` : "Welcome back";
@@ -80,12 +81,65 @@
     const st = (Array.isArray(data) ? data[0] : data) || {};
     const funded = Number(st.funded || 0), net = Number(st.net || 0);
     const n = Number(st.closed_count || 0), wins = Number(st.wins || 0);
-    countTo($("acctBalance"), funded + net);
+    balance = funded + net;
+    countTo($("acctBalance"), balance);
     const netEl = $("acctNet");
     netEl.textContent = usd(net, true);
     netEl.className = "mono " + (net > 0 ? "up" : net < 0 ? "down" : "");
     $("acctTrades").textContent = n.toLocaleString("en-US");
     $("acctWin").textContent = n ? Math.round(wins / n * 100) + "%" : "—";
+  }
+
+  // ---------- Fund wallet (practice top-up) ----------
+  function fundWallet() {
+    const dlg = $("fundModal"), chips = $("fwChips"), custom = $("fwCustom"), go = $("fwGo"), err = dlg.querySelector(".fw-err");
+    let amt = 10000;
+    const parse = (v) => Number(String(v).replace(/[^0-9.]/g, "")) || 0;
+    const fmt0 = (n) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const sync = () => {
+      $("fwNow").textContent = usd(balance);
+      $("fwAfter").textContent = usd(balance + amt);
+      go.textContent = amt ? `Add ${fmt0(amt)}` : "Choose an amount";
+      go.disabled = amt < 100 || amt > 100000;
+      err.textContent = amt && amt < 100 ? "The minimum top-up is $100." : amt > 100000 ? "The most you can add at once is $100,000." : "";
+    };
+    const pick = (b) => chips.querySelectorAll("button").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", on); });
+    const step = (name) => dlg.querySelectorAll(".fw-step").forEach((s) => (s.hidden = s.dataset.step !== name));
+
+    chips.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-amt]"); if (!b) return;
+      pick(b); custom.value = ""; amt = +b.dataset.amt; sync();
+    });
+    custom.addEventListener("input", () => {
+      const v = parse(custom.value);
+      pick(null); amt = Math.round(v * 100) / 100;
+      if (!custom.value) { const b = chips.querySelector('[data-amt="10000"]'); pick(b); amt = 10000; }
+      sync();
+    });
+    custom.addEventListener("blur", () => { if (custom.value) custom.value = amt.toLocaleString("en-US"); });
+
+    go.addEventListener("click", async () => {
+      go.disabled = true; go.classList.add("is-busy"); go.textContent = "Adding funds…";
+      const { data, error } = await sb.rpc("practice_topup", { p_amount: amt });
+      go.classList.remove("is-busy");
+      if (error) { err.textContent = error.message || "Couldn't add funds. Try again."; sync(); go.disabled = false; return; }
+      const before = balance;
+      balance = Number(data);
+      $("fwAdded").textContent = "+" + usd(amt);
+      $("fwNewBal").textContent = usd(balance);
+      step("done");
+      // Page balance counts up behind the dialog and glows once.
+      countTo($("acctBalance"), balance, before, 1400);
+      const card = document.querySelector(".ac-wallet");
+      card.classList.remove("funded"); void card.offsetWidth; card.classList.add("funded");
+      renderWallet();          // refresh P&L / stats from the server
+    });
+
+    const open = () => { step("pick"); custom.value = ""; pick(chips.querySelector('[data-amt="10000"]')); amt = 10000; sync(); dlg.showModal(); };
+    $("openFund").addEventListener("click", open);
+    dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+    if (location.hash === "#fund") open();
   }
 
   function settingsPanel() {
@@ -151,6 +205,7 @@
     });
 
     settingsPanel();
+    fundWallet();
 
     // Profile form
     const pf = $("profileForm");

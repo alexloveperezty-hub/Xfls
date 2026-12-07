@@ -80,7 +80,8 @@
               <div><dt>Win rate</dt><dd class="mono" id="acctWin">—</dd></div>
             </dl>
             <div class="ac-wallet-cta">
-              <a href="trade.html" class="btn btn-primary">Start trading</a>
+              <button type="button" class="btn btn-primary" id="openFund">Fund wallet</button>
+              <a href="trade.html" class="btn btn-ghost">Start trading</a>
             </div>
           </div>
         </div>
@@ -121,6 +122,43 @@
       </div>
     </div>
   </main>
+
+  <!-- Fund wallet (practice top-up) -->
+  <dialog class="pay-modal fw" id="fundModal" aria-labelledby="fwTitle">
+    <div class="fw-step" data-step="pick">
+      <div class="pay-head">
+        <h2 id="fwTitle">Fund wallet</h2>
+        <button type="button" class="pay-close" data-close aria-label="Close">&times;</button>
+      </div>
+      <p class="fw-lead">Add practice funds to your wallet and put them straight to work on live prices.</p>
+      <div class="fw-now"><span>Current balance</span><b class="mono" id="fwNow">$0.00</b></div>
+      <span class="pay-label">Choose an amount</span>
+      <div class="fw-chips" id="fwChips" role="radiogroup" aria-label="Amount">
+        <button type="button" role="radio" data-amt="1000">$1,000</button>
+        <button type="button" role="radio" data-amt="5000">$5,000</button>
+        <button type="button" role="radio" data-amt="10000" class="active" aria-checked="true">$10,000</button>
+        <button type="button" role="radio" data-amt="25000">$25,000</button>
+        <button type="button" role="radio" data-amt="50000">$50,000</button>
+        <button type="button" role="radio" data-amt="100000">$100,000</button>
+      </div>
+      <label class="fw-custom"><span>$</span><input id="fwCustom" type="text" inputmode="decimal" placeholder="Other amount" aria-label="Other amount" autocomplete="off" /></label>
+      <div class="fw-after"><span>Balance after</span><b class="mono" id="fwAfter">$0.00</b></div>
+      <p class="pay-status small fw-err" role="alert"></p>
+      <button type="button" class="btn btn-primary btn-block" id="fwGo">Add $10,000</button>
+      <p class="fw-fine">Practice funds are virtual money for trading on Bullcrest Trade. Min $100, max $100,000 per top-up.</p>
+    </div>
+
+    <div class="fw-step fw-done" data-step="done" hidden>
+      <svg class="fw-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="m15 27 7 7 15-16"/></svg>
+      <h2>Wallet funded</h2>
+      <p class="fw-added mono" id="fwAdded">+$0.00</p>
+      <p class="fw-newbal">New balance <b class="mono" id="fwNewBal">$0.00</b></p>
+      <div class="fw-done-cta">
+        <a href="trade.html" class="btn btn-primary">Start trading</a>
+        <button type="button" class="btn btn-ghost" data-close>Done</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- Settings panel -->
   <dialog class="ac-drawer" id="settings" aria-labelledby="settingsTitle">
