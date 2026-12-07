@@ -644,7 +644,7 @@ form .btn-block + .btn-block { margin-top: 10px; }
 .ac-stats dt { font-size: .75rem; color: var(--muted); }
 .ac-stats dd { font-size: 1.2rem; font-weight: 500; color: var(--heading); }
 .ac-stats dd.up { color: var(--up); } .ac-stats dd.down { color: var(--down); }
-.ac-wallet-cta { display: grid; gap: 8px; }
+.ac-wallet-cta { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 
 .ac-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 20px; margin-top: 28px; align-items: start; }
 .ac-grid.no-mgr { grid-template-columns: 1.2fr 1fr; }
@@ -741,7 +741,8 @@ form .btn-block + .btn-block { margin-top: 10px; }
   .ac-hero { padding-top: 28px; }
   .ac-wallet { grid-template-columns: 1fr; padding: 22px 20px; gap: 20px; }
   .ac-stats { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 18px; }
-  .ac-wallet-cta .btn { width: 100%; }
+  .ac-wallet-cta { justify-content: stretch; }
+  .ac-wallet-cta .btn { flex: 1 1 140px; width: 100%; }
   .ac-grid, .ac-grid.no-mgr { grid-template-columns: 1fr; }
   .ac-icon-btn span { display: none; }
   .ac-avatar { width: 52px; height: 52px; font-size: 1.3rem; }
@@ -915,3 +916,16 @@ form .btn-block + .btn-block { margin-top: 10px; }
 .wd-input { width: 100%; font: inherit; font-family: var(--mono); font-size: .9rem; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: 0; padding: 10px 12px; }
 .wd-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 .wd-addr { font-family: var(--mono); font-size: .8rem; }
+
+
+/* Plan payment instructions and wallet picker */
+.plan-pay-guide { display: grid; gap: 9px; padding: 14px 15px; border: 1px solid var(--line); background: var(--bg-2); }
+.plan-pay-guide h3 { color: var(--heading); font-size: .9rem; font-weight: 650; }
+.plan-pay-guide ol { margin: 0; padding-left: 20px; display: grid; gap: 7px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+.plan-pay-guide li { padding-left: 2px; }
+.plan-pay-guide li b { color: var(--heading); font-weight: 600; }
+.fw-guide { margin: 0 0 2px; }
+.plan-wallet-picker { display: grid; gap: 10px; padding-top: 5px; }
+.plan-wallet-picker h3 { color: var(--heading); font-size: 1rem; }
+.plan-wallet-picker > .muted { margin-top: -6px; }
+.plan-wallet-picker .pay-label { margin-bottom: -5px; }
