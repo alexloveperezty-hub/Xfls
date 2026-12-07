@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Your Trading Account — Bullcrest Trade</title>
-  <meta name="description" content="Manage your Bullcrest Trade account and trading activity." />
+  <meta name="description" content="Manage your trading account, positions and activity." />
   <meta name="robots" content="noindex" />
   <script>try { const t = localStorage.getItem("bt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -119,14 +119,14 @@
         </section>
 
         <section class="tr-panel" id="tabCopy" hidden>
-          <p class="muted tr-intro">Pick a strategy and choose how much of your virtual balance to allocate. Each trade it opens is copied into your practice account, sized from your allocation. These traders are fictional and trade at random with no edge, so expect losses as well as gains. They only place trades while this page is open.</p>
+          <p class="muted tr-intro">Pick a strategy and choose how much of your account balance to allocate. Each trade it opens is copied into your trading account, sized from your allocation. These traders are fictional and trade at random with no edge, so expect losses as well as gains. They only place trades while this page is open.</p>
           <div class="tr-traders" id="trTraders"></div>
         </section>
 
         <section class="tr-panel" id="tabWithdraw" hidden>
 
           <div class="acct-card wd-done" id="wdDone" hidden>
-            <h2>Demo withdrawal complete</h2>
+            <h2>Withdrawal complete</h2>
             <p class="acct-plan" id="wdDoneAmount">—</p>
             <p id="wdDoneText"></p>
             <p class="small" id="wdDoneMgr"></p>
@@ -135,7 +135,7 @@
 
           <div class="tr-grid">
             <form class="acct-card tr-ticket" id="wdForm" novalidate>
-              <h2>Withdraw demo funds</h2>
+              <h2>Withdraw funds</h2>
               <div class="tk-quotes">
                 <div><span>Available to withdraw</span><strong id="wdAvail" class="mono">—</strong></div>
                 <div><span>Balance</span><strong id="wdBal" class="mono">—</strong></div>
@@ -154,7 +154,7 @@
                 <input id="wdAmount" type="number" min="10" step="10" inputmode="decimal" />
                 <p class="field-hint">Minimum $10. Money in open trades can't be withdrawn until they close.</p>
               </div>
-              <button type="submit" class="btn btn-primary btn-block" id="wdGo">Withdraw demo funds</button>
+              <button type="submit" class="btn btn-primary btn-block" id="wdGo">Withdraw funds</button>
               <p class="muted small">Simulated. Your balance goes down; no tokens are sent.</p>
             </form>
 
@@ -162,7 +162,7 @@
               <h2>Your account manager</h2>
               <p class="acct-plan" id="mgrName">—</p>
               <p class="mono small" id="mgrContact"></p>
-              <p class="muted small" id="mgrNote">Your account manager looks after your practice account: funding, withdrawals and any questions.</p>
+              <p class="muted small" id="mgrNote">Your account manager can help with funding, withdrawals and account questions.</p>
             </div>
           </div>
 

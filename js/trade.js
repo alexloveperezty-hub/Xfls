@@ -552,7 +552,7 @@
       S.follows.set(id, alloc); S.nextCopy[id] = 0;
       if (document.activeElement) document.activeElement.blur();
       renderTraders(); broadcast();
-      note(`Now copying ${TRADER[id].name}. Their next trade will be copied into your practice account.`);
+      note(`Now copying ${TRADER[id].name}. Their next trade will be copied into your trading account.`);
     });
     $("trTraders").addEventListener("click", async (e) => {
       const b = e.target.closest("button[data-unfollow]"); if (!b) return;
@@ -579,7 +579,7 @@
       const m = Array.isArray(mgr.data) ? mgr.data[0] : mgr.data;
       S.manager = m && m.name ? m : null;
     }
-    catch (err) { console.error(err); $("trLoading").textContent = "Couldn't load your practice account. Refresh to try again."; return; }
+    catch (err) { console.error(err); $("trLoading").textContent = "Couldn't load your trading account. Refresh to try again."; return; }
     $("trLoading").hidden = true;
     $("trBody").hidden = false;
     wire(); renderNetworks(); renderManager(); renderMarkets(); renderTicket(); renderAll(); renderEngineState(); setupTabs();
