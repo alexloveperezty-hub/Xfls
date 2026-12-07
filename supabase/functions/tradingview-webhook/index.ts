@@ -32,10 +32,12 @@ async function sameSecret(given: string, expected: string): Promise<boolean> {
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { ok: false, error: "POST only." });
 
-  const expected = Deno.env.get("TV_WEBHOOK_SECRET") ?? "";
+  const expected = (Deno.env.get("TV_WEBHOOK_SECRET") ?? "").trim();
   if (expected.length < 24) {
-    console.error("TV_WEBHOOK_SECRET is missing or shorter than 24 characters");
-    return json(503, { ok: false, error: "Webhook is not configured." });
+    // Say which problem it is, never the value itself.
+    const why = expected ? "TV_WEBHOOK_SECRET is shorter than 24 characters" : "TV_WEBHOOK_SECRET is not set for Edge Functions";
+    console.error(why);
+    return json(503, { ok: false, error: `Webhook is not configured: ${why}.` });
   }
 
   // TradingView sends application/json when the message is valid JSON, text/plain otherwise.
