@@ -90,52 +90,100 @@
     $("acctWin").textContent = n ? Math.round(wins / n * 100) + "%" : "—";
   }
 
-  // ---------- Fund wallet (practice top-up) ----------
+  // ---------- Crypto wallet deposit address picker ----------
   function fundWallet() {
-    const dlg = $("fundModal"), chips = $("fwChips"), custom = $("fwCustom"), go = $("fwGo"), err = dlg.querySelector(".fw-err");
-    let amt = 10000;
-    const parse = (v) => Number(String(v).replace(/[^0-9.]/g, "")) || 0;
-    const fmt0 = (n) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-    const sync = () => {
-      $("fwNow").textContent = usd(balance);
-      $("fwAfter").textContent = usd(balance + amt);
-      go.textContent = amt ? `Add ${fmt0(amt)}` : "Choose an amount";
-      go.disabled = amt < 100 || amt > 100000;
-      err.textContent = amt && amt < 100 ? "The minimum top-up is $100." : amt > 100000 ? "The most you can add at once is $100,000." : "";
+    const dlg = $("fundModal"), chips = $("fwChips"), custom = $("fwCustom");
+    const crypto = $("fwCrypto"), chain = $("fwChain"), addressWrap = $("fwAddressWrap");
+    const address = $("fwAddress"), copy = $("fwCopy"), status = $("fwCopyStatus"), err = $("fwErr");
+    const wallets = Array.isArray((window.BT_CONFIG || {}).DEPOSIT_WALLETS)
+      ? window.BT_CONFIG.DEPOSIT_WALLETS : [];
+    let amount = 100;
+    const amountPicked = $("fwAmountPicked");
+    const formatAmount = (value) => "$" + Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const showAmount = () => { amountPicked.textContent = formatAmount(amount); };
+
+    const validWallets = wallets.filter((w) => w && w.asset && w.network && typeof w.address === "string" && w.address.trim());
+    const assets = [...new Set(validWallets.map((w) => String(w.asset).toUpperCase()))];
+    assets.forEach((asset) => {
+      const option = document.createElement("option");
+      option.value = asset; option.textContent = asset;
+      crypto.appendChild(option);
+    });
+
+    const setError = (message) => { err.textContent = message || ""; };
+    const selectAmount = (button) => {
+      chips.querySelectorAll("button").forEach((b) => {
+        const active = b === button;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
     };
-    const pick = (b) => chips.querySelectorAll("button").forEach((x) => { const on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-checked", on); });
-    const step = (name) => dlg.querySelectorAll(".fw-step").forEach((s) => (s.hidden = s.dataset.step !== name));
+    const clearAddress = () => {
+      addressWrap.hidden = true; address.textContent = ""; copy.disabled = true;
+      copy.textContent = "Copy"; copy.classList.remove("is-copied"); status.textContent = "";
+    };
+    const updateChains = () => {
+      const asset = crypto.value;
+      chain.replaceChildren();
+      const first = document.createElement("option");
+      first.value = ""; first.textContent = asset ? "Select network" : "Select a cryptocurrency first";
+      chain.appendChild(first);
+      const networks = validWallets.filter((w) => String(w.asset).toUpperCase() === asset);
+      networks.forEach((w) => {
+        const option = document.createElement("option");
+        option.value = String(w.network); option.textContent = w.network_label || w.network;
+        chain.appendChild(option);
+      });
+      chain.disabled = !asset || !networks.length;
+      clearAddress();
+      setError(validWallets.length ? "" : "Deposit addresses have not been configured yet.");
+    };
+    const updateAddress = () => {
+      clearAddress();
+      const selected = validWallets.find((w) => String(w.asset).toUpperCase() === crypto.value && String(w.network) === chain.value);
+      if (!selected) return;
+      address.textContent = selected.address.trim();
+      addressWrap.hidden = false;
+      copy.disabled = false;
+      setError("");
+    };
 
     chips.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-amt]"); if (!b) return;
-      pick(b); custom.value = ""; amt = +b.dataset.amt; sync();
+      const button = e.target.closest("button[data-amt]"); if (!button) return;
+      amount = Number(button.dataset.amt); custom.value = ""; selectAmount(button); showAmount();
     });
     custom.addEventListener("input", () => {
-      const v = parse(custom.value);
-      pick(null); amt = Math.round(v * 100) / 100;
-      if (!custom.value) { const b = chips.querySelector('[data-amt="10000"]'); pick(b); amt = 10000; }
-      sync();
+      amount = Number(custom.value) || 0;
+      selectAmount(null); showAmount();
     });
-    custom.addEventListener("blur", () => { if (custom.value) custom.value = amt.toLocaleString("en-US"); });
-
-    go.addEventListener("click", async () => {
-      go.disabled = true; go.classList.add("is-busy"); go.textContent = "Adding funds…";
-      const { data, error } = await sb.rpc("practice_topup", { p_amount: amt });
-      go.classList.remove("is-busy");
-      if (error) { err.textContent = error.message || "Couldn't add funds. Try again."; sync(); go.disabled = false; return; }
-      const before = balance;
-      balance = Number(data);
-      $("fwAdded").textContent = "+" + usd(amt);
-      $("fwNewBal").textContent = usd(balance);
-      step("done");
-      // Page balance counts up behind the dialog and glows once.
-      countTo($("acctBalance"), balance, before, 1400);
-      const card = document.querySelector(".ac-wallet");
-      card.classList.remove("funded"); void card.offsetWidth; card.classList.add("funded");
-      renderWallet();          // refresh P&L / stats from the server
+    crypto.addEventListener("change", updateChains);
+    chain.addEventListener("change", updateAddress);
+    copy.addEventListener("click", async () => {
+      const value = address.textContent;
+      if (!value) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
+        else {
+          const field = document.createElement("textarea");
+          field.value = value; field.style.position = "fixed"; field.style.opacity = "0";
+          document.body.appendChild(field); field.select();
+          const copied = document.execCommand("copy"); field.remove();
+          if (!copied) throw new Error("Clipboard unavailable");
+        }
+        copy.textContent = "Copied"; copy.classList.add("is-copied");
+        status.textContent = "Address copied.";
+      } catch (_) {
+        status.textContent = "Couldn't copy automatically. Select and copy the address.";
+      }
     });
 
-    const open = () => { step("pick"); custom.value = ""; pick(chips.querySelector('[data-amt="10000"]')); amt = 10000; sync(); dlg.showModal(); };
+    const open = () => {
+      amount = 100; custom.value = "";
+      selectAmount(chips.querySelector('[data-amt="100"]')); showAmount();
+      crypto.value = ""; updateChains();
+      setError(validWallets.length ? "" : "Deposit addresses have not been configured yet.");
+      dlg.showModal();
+    };
     $("openFund").addEventListener("click", open);
     dlg.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => dlg.close()));
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });

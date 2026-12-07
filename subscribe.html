@@ -66,9 +66,33 @@
               <span class="muted small" id="subBilled"></span>
               <span class="muted small" id="subPerMonth"></span>
             </div>
-            <p id="subMsg" class="form-msg" role="status"></p>
-            <button type="button" id="subGo" class="btn btn-primary btn-block">Continue</button>
-            <p class="muted small">Cancel any time from your account page.</p>
+            <div class="plan-pay-guide" aria-label="How to pay in three steps">
+              <h3>Complete your plan payment in 3 easy steps</h3>
+              <ol>
+                <li><b>Choose your plan.</b> The amount above is the amount to pay in USD.</li>
+                <li><b>Choose a cryptocurrency and network.</b> Copy the matching wallet address below.</li>
+                <li><b>Send the crypto equivalent of the USD price.</b> Check the current conversion amount in your wallet or exchange, use the same network, and keep your transaction ID.</li>
+              </ol>
+            </div>
+            <div class="plan-wallet-picker">
+              <h3>Payment details</h3>
+              <p class="muted small">Select the cryptocurrency and its network to show the correct receiving address.</p>
+              <label class="pay-label" for="subCrypto">Cryptocurrency</label>
+              <select id="subCrypto" class="fw-select"><option value="">Select cryptocurrency</option></select>
+              <label class="pay-label" for="subChain">Blockchain network</label>
+              <select id="subChain" class="fw-select" disabled><option value="">Select a cryptocurrency first</option></select>
+              <div class="fw-address-wrap" id="subAddressWrap" hidden>
+                <span class="pay-label">Receiving address</span>
+                <div class="fw-address-row">
+                  <code id="subAddress"></code>
+                  <button type="button" class="btn btn-primary" id="subCopy" disabled>Copy</button>
+                </div>
+                <p class="pay-status small" id="subCopyStatus" role="status" aria-live="polite"></p>
+              </div>
+              <p class="pay-status small fw-err" id="subWalletErr" role="status"></p>
+              <p class="fw-fine">Only send the selected cryptocurrency using the selected network. Sending another asset or using another network may result in permanent loss.</p>
+            </div>
+            <p class="muted small plan-payment-note">This page only provides the payment amount and receiving address. It does not submit a payment or automatically activate a plan.</p>
           </section>
         </div>
       </div>
