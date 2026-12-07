@@ -170,9 +170,13 @@
 
   function renderAdmins() {
     $("admAdmins").innerHTML = S.admins.map((a) => `
-      <li><span><strong>${esc(a.name)}</strong><span class="tr-src mono">${esc(a.email)} · ${a.managed} user${a.managed === 1 ? "" : "s"}</span></span>${a.user_id === S.me.id ? ' <span class="muted small">(you)</span>'
-        : ` <button type="button" class="btn btn-ghost tr-close" data-unadmin="${esc(a.email)}">Remove</button>`}</li>`).join("");
+      <li><span><strong>${esc(a.name)}</strong>${a.user_id === S.me.id ? ' <span class="muted small">(you)</span>' : ""}<span class="tr-src mono">${esc(a.email)} · ${a.is_manager ? `Account manager · ${a.managed} user${a.managed === 1 ? "" : "s"}` : "General admin"}</span></span>
+        <span class="adm-admin-actions">
+          <button type="button" class="btn btn-ghost tr-close" data-manager="${a.user_id}" data-on="${a.is_manager ? "0" : "1"}">${a.is_manager ? "Make general admin" : "Make account manager"}</button>
+          ${a.user_id === S.me.id ? "" : `<button type="button" class="btn btn-ghost tr-close" data-unadmin="${esc(a.email)}">Remove</button>`}
+        </span></li>`).join("");
     const me = S.admins.find((a) => a.user_id === S.me.id);
+    $("meForm").hidden = !(me && me.is_manager);
     if (me && !$("meForm").contains(document.activeElement)) { $("meName").value = me.display_name || ""; $("meContact").value = me.contact || ""; }
   }
 
@@ -193,7 +197,7 @@
     $("umBadges").innerHTML = badges(r);
     $("umFundLine").textContent = `Funded ${usd(r.funded)} · withdrawn ${usd(r.withdrawn)} (demo) · closed-trade P&L ${usd(r.net, true)} · manager: ${r.manager_name || "none"}`;
     if (!refresh || !$("mgrForm").contains(document.activeElement)) {
-      $("mgrSel").innerHTML = `<option value="">No manager</option>` + S.admins.map((a) => `<option value="${a.user_id}">${esc(a.name)} (${esc(a.email)})</option>`).join("");
+      $("mgrSel").innerHTML = `<option value="">No manager</option>` + S.admins.filter((a) => a.is_manager).map((a) => `<option value="${a.user_id}">${esc(a.name)} (${esc(a.email)})</option>`).join("");
       $("mgrSel").value = r.manager_id || "";
     }
     renderUserLive();
@@ -361,6 +365,21 @@
         if (error) return say(errText(error));
         await reload();
         say(`Plan saved: ${S.current ? planText(S.current) : PLAN[plan]}.`, "success");
+      });
+    });
+
+    // General admin <-> account manager
+    $("admAdmins").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-manager]"); if (!b) return;
+      const on = b.dataset.on === "1", a = S.admins.find((x) => x.user_id === b.dataset.manager);
+      const msg = on ? `Make ${a ? a.name : "this admin"} an account manager? They'll pick up any users without a manager, and new sign-ups can be assigned to them.`
+        : `Make ${a ? a.name : "this admin"} a general admin? Their users move to the other account managers (or have no manager if there are none). They keep full admin access.`;
+      if (!confirm(msg)) return;
+      busy(b, async () => {
+        const { data, error } = await sb.rpc("admin_set_is_manager", { p_user: b.dataset.manager, p_on: on });
+        if (error) return note(errText(error));
+        await reload();
+        note(on ? `Now an account manager${data ? `, with ${data} user${data === 1 ? "" : "s"} picked up` : ""}.` : `Now a general admin${data ? `; ${data} user${data === 1 ? "" : "s"} reassigned` : ""}.`);
       });
     });
 

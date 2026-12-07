@@ -138,10 +138,13 @@
     sb.rpc("my_account_manager").then(({ data }) => {
       const m = Array.isArray(data) ? data[0] : data;
       const has = !!(m && m.name);
-      $("acctMgr").textContent = has ? m.name : "Being assigned";
-      $("acctMgrAvatar").textContent = has ? initial(m.name) : "?";
-      $("acctMgrContact").textContent = has && m.contact ? m.contact : "";
-      if (!has) $("acctMgrNote").textContent = "We'll assign you an account manager shortly.";
+      // No manager assigned: hide the card rather than show an empty one.
+      $("acctMgrCard").hidden = !has;
+      document.querySelector(".ac-grid").classList.toggle("no-mgr", !has);
+      if (!has) return;
+      $("acctMgr").textContent = m.name;
+      $("acctMgrAvatar").textContent = initial(m.name);
+      $("acctMgrContact").textContent = m.contact || "";
     });
 
     settingsPanel();

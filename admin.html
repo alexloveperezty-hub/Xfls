@@ -90,7 +90,7 @@
 
           <section class="acct-card">
             <h2>Admins &amp; account managers</h2>
-            <p class="muted small">Every admin is an account manager. New sign-ups go to the admin with the fewest users.</p>
+            <p class="muted small">Every admin can view and manage every account. <strong>General admins</strong> never get users assigned. <strong>Account managers</strong> do: new sign-ups go to the manager with the fewest users.</p>
             <ul class="adm-admins" id="admAdmins"></ul>
             <form id="adminForm" class="ct-row" novalidate>
               <input id="adminEmail" type="email" placeholder="Email of a registered user" aria-label="Email of a registered user" autocomplete="off" />
@@ -98,7 +98,7 @@
             </form>
           </section>
 
-          <form class="acct-card" id="meForm" novalidate>
+          <form class="acct-card" id="meForm" novalidate hidden>
             <h2>Your manager profile</h2>
             <p class="muted small">What your users see as their account manager.</p>
             <div class="field">
