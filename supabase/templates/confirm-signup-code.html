@@ -1,0 +1,9 @@
+<!-- Supabase → Authentication → Emails → Templates → "Confirm signup"
+     Subject: Your Bullcrest Trade verification code
+     {{ .Token }} is the code. Don't use {{ .ConfirmationURL }}: the site expects a code, not a link. -->
+<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#141d30">
+  <h2 style="margin:0 0 16px">Verify your email</h2>
+  <p>Enter this code on the Bullcrest Trade sign-up page to activate your account:</p>
+  <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#f2f4f8;padding:16px;text-align:center;margin:24px 0">{{ .Token }}</p>
+  <p style="color:#5b6478;font-size:14px">The code expires in 1 hour. If you didn't create an account, you can ignore this email.</p>
+</div>

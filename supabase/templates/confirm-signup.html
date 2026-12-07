@@ -1,9 +1,22 @@
 <!-- Supabase → Authentication → Emails → Templates → "Confirm signup"
-     Subject: Your Bullcrest Trade verification code
-     {{ .Token }} is the code. Don't use {{ .ConfirmationURL }}: the site expects a code, not a link. -->
-<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#141d30">
-  <h2 style="margin:0 0 16px">Verify your email</h2>
-  <p>Enter this code on the Bullcrest Trade sign-up page to activate your account:</p>
-  <p style="font-size:32px;font-weight:bold;letter-spacing:8px;background:#f2f4f8;padding:16px;text-align:center;margin:24px 0">{{ .Token }}</p>
-  <p style="color:#5b6478;font-size:14px">The code expires in 1 hour. If you didn't create an account, you can ignore this email.</p>
-</div>
+     Subject: Confirm your Bullcrest Trade account
+     Link version (the site uses links). Editable only once custom SMTP (Brevo) is on.
+     Table layout + inline styles so it renders in Gmail, Outlook and Apple Mail. -->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f8;padding:32px 12px;font-family:Arial,Helvetica,sans-serif">
+  <tr><td align="center">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e4e8ec">
+      <tr><td style="background:#141d30;padding:22px 32px">
+        <span style="color:#ffffff;font-size:16px;font-weight:bold;letter-spacing:3px">BULLCREST</span><span style="color:#00b8ea;font-size:16px;letter-spacing:3px"> TRADE</span>
+      </td></tr>
+      <tr><td style="padding:32px;color:#141d30">
+        <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">Confirm your email</h1>
+        <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#3d4659">Welcome to Bullcrest Trade. Tap the button below to confirm your email and open your account.</p>
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#00b8ea">
+          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:14px;font-weight:bold;letter-spacing:1px;text-decoration:none;text-transform:uppercase">Confirm email</a>
+        </td></tr></table>
+        <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#5b6478">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#009fcc;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+      </td></tr>
+      <tr><td style="padding:18px 32px;border-top:1px solid #e4e8ec;font-size:12px;line-height:1.6;color:#8a93a5">The link expires in 1 hour. If you didn't create an account, you can ignore this email.</td></tr>
+    </table>
+  </td></tr>
+</table>
