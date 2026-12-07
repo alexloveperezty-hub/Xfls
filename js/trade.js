@@ -472,6 +472,8 @@
       document.querySelectorAll(".tr-panel").forEach((p) => (p.hidden = p.id !== b.dataset.tab));
       if (b.dataset.tab === "tabCopy") renderTraders();
     });
+    // trade.html#copy opens the copy-trading tab (linked from the account page)
+    if (location.hash === "#copy") { const b = document.querySelector('#trTabs button[data-tab="tabCopy"]'); if (b) b.click(); }
     // market list
     $("trFilters").addEventListener("click", (e) => {
       const b = e.target.closest("button[data-f]"); if (!b) return;

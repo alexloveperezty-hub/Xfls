@@ -1,17 +1,114 @@
-/* Bullcrest Trade — account page: requires sign-in, shows the profile,
-   lets the user edit their name, change password and sign out everywhere. */
+/* Bullcrest Trade — account page: requires sign-in, shows plan, wallet balance and
+   account manager. Profile and password live in the Settings panel. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
   const sb = window.BT && window.BT.sb;
   const MIN = (window.BT_CONFIG || {}).MIN_PASSWORD || 10;
-  const PLAN_NAMES = { none: "No plan", trial: "Free trial", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
+  const PLANS = (window.BT_CONFIG || {}).PLANS || {};
+  const PLAN_NAMES = { none: "No plan", trial: "Free plan", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
+  const TRIAL_DAYS = 7;
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  const usd = (n, sign = false) => (sign && n > 0 ? "+" : n < 0 ? "−" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const initial = (s) => (s || "?").trim().charAt(0).toUpperCase() || "?";
 
   function say(form, text, kind = "error") {
     const box = form.querySelector(".form-msg");
     box.textContent = text || "";
     box.className = "form-msg" + (text ? " " + kind : "");
+  }
+
+  // Count the balance up from 0 on first paint.
+  function countTo(el, value) {
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !value) { el.textContent = usd(value); return; }
+    const t0 = performance.now(), dur = 900;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = usd(value * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function setName(name) {
+    $("acctHello").textContent = name ? `Welcome back, ${name.split(" ")[0]}` : "Welcome back";
+    $("acctAvatar").textContent = initial(name || $("acctEmailTop").textContent);
+  }
+
+  function renderPlan(prof) {
+    let plan = prof.plan || "trial";
+    const ends = prof.trial_ends_at ? new Date(prof.trial_ends_at) : null;
+    const trialLive = plan === "trial" && ends && ends > new Date();
+    if (plan === "trial" && !trialLive && ends) plan = "none";
+    const name = PLAN_NAMES[plan] || (PLANS[plan] || {}).name || plan;
+    const paid = !["trial", "none"].includes(plan);
+
+    $("acctPlanPill").textContent = name;
+    $("acctPlanPill").dataset.tier = plan;
+    $("acctPlan").textContent = name;
+    $("acctPlanTag").textContent = paid ? "Active" : plan === "trial" ? "Free" : "Ended";
+    $("acctPlanTag").dataset.state = paid ? "on" : plan === "trial" ? "free" : "off";
+
+    if (plan === "trial") {
+      const days = Math.max(0, Math.ceil((ends - new Date()) / 864e5));
+      $("acctPlanNote").textContent = `${days} day${days === 1 ? "" : "s"} left`;
+      $("acctPlanDetail").textContent = `Your free plan runs until ${fmtDate(ends)}. Upgrade any time to keep full access.`;
+      $("acctMeterWrap").hidden = false;
+      $("acctMeter").style.width = Math.min(100, Math.max(4, (days / TRIAL_DAYS) * 100)) + "%";
+    } else if (plan === "none") {
+      $("acctPlanNote").textContent = "Free plan ended";
+      $("acctPlanDetail").textContent = "Choose a plan to pick up where you left off.";
+    } else {
+      $("acctPlanNote").textContent = "Active";
+      const feats = (PLANS[plan] || {}).features || [];
+      $("acctPlanDetail").textContent = feats.length ? feats.join(" · ") : "Your plan is active.";
+      $("acctUpgrade").textContent = "Change plan";
+    }
+
+    // Picked a paid plan at sign-up? Offer to continue with it.
+    if (!paid && PLANS[prof.intended_plan]) {
+      const p = prof.intended_plan;
+      $("acctUpgrade").textContent = `Continue with ${PLANS[p].name}`;
+      $("acctUpgrade").href = `subscribe.html?plan=${p}&period=once`;
+    }
+  }
+
+  async function renderWallet() {
+    const { data, error } = await sb.rpc("practice_stats");
+    if (error) { console.warn("practice_stats failed", error); return; }
+    const st = (Array.isArray(data) ? data[0] : data) || {};
+    const funded = Number(st.funded || 0), net = Number(st.net || 0);
+    const n = Number(st.closed_count || 0), wins = Number(st.wins || 0);
+    countTo($("acctBalance"), funded + net);
+    const netEl = $("acctNet");
+    netEl.textContent = usd(net, true);
+    netEl.className = "mono " + (net > 0 ? "up" : net < 0 ? "down" : "");
+    $("acctTrades").textContent = n.toLocaleString("en-US");
+    $("acctWin").textContent = n ? Math.round(wins / n * 100) + "%" : "—";
+  }
+
+  function settingsPanel() {
+    const dlg = $("settings");
+    const open = (tab) => {
+      if (tab) pickTab(tab);
+      dlg.showModal();
+    };
+    const pickTab = (id) => {
+      dlg.querySelectorAll("[data-tab]").forEach((b) => {
+        const on = b.dataset.tab === id;
+        b.classList.toggle("active", on); b.setAttribute("aria-selected", on);
+      });
+      dlg.querySelectorAll(".ac-tab").forEach((p) => (p.hidden = p.id !== id));
+    };
+    $("openSettings").addEventListener("click", () => open());
+    dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // backdrop
+    dlg.querySelector(".ac-tabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tab]"); if (b) pickTab(b.dataset.tab);
+    });
+    if (location.hash === "#settings") open();
+    if (location.hash === "#security") open("tabSecurity");
   }
 
   async function start() {
@@ -27,41 +124,27 @@
     if (error) console.warn("profile load failed", error);
     const prof = p || {};
 
-    sb.rpc("is_admin").then(({ data }) => { if (data === true) $("acctAdmin").hidden = false; });
-    sb.rpc("my_account_manager").then(({ data }) => {
-      const m = Array.isArray(data) ? data[0] : data;
-      $("acctMgr").textContent = m && m.name ? m.name : "Not assigned yet";
-      $("acctMgrContact").textContent = m && m.contact ? m.contact : "";
-      if (!(m && m.name)) $("acctMgrNote").textContent = "An admin will be assigned to you as your account manager.";
-    });
-
     $("acctLoading").hidden = true;
     $("acctBody").hidden = false;
 
     const name = prof.display_name || (user.user_metadata && user.user_metadata.full_name) || "";
-    $("acctHello").textContent = name ? `Welcome, ${name.split(" ")[0]}` : "Your account";
+    $("acctEmailTop").textContent = user.email;
     $("acctEmail").textContent = user.email;
     $("acctSince").textContent = fmtDate(prof.created_at || user.created_at);
+    setName(name);
+    renderPlan(prof);
+    renderWallet();
 
-    // Plan card (trial expires automatically by date)
-    let plan = prof.plan || "trial";
-    const trialLive = plan === "trial" && prof.trial_ends_at && new Date(prof.trial_ends_at) > new Date();
-    if (plan === "trial" && !trialLive && prof.trial_ends_at) plan = "none";
-    $("acctPlan").textContent = PLAN_NAMES[plan] || plan;
-    $("acctPlanNote").textContent =
-      plan === "trial" ? `Trial ends ${fmtDate(prof.trial_ends_at)}`
-      : plan === "none" ? "Your trial has ended. Choose a plan to continue."
-      : "Active";
+    sb.rpc("my_account_manager").then(({ data }) => {
+      const m = Array.isArray(data) ? data[0] : data;
+      const has = !!(m && m.name);
+      $("acctMgr").textContent = has ? m.name : "Being assigned";
+      $("acctMgrAvatar").textContent = has ? initial(m.name) : "?";
+      $("acctMgrContact").textContent = has && m.contact ? m.contact : "";
+      if (!has) $("acctMgrNote").textContent = "We'll assign you an account manager shortly.";
+    });
 
-    // Picked a paid plan at sign-up? Offer to continue with it.
-    const plans = (window.BT_CONFIG || {}).PLANS || {};
-    if ((plan === "trial" || plan === "none") && plans[prof.intended_plan]) {
-      const p = prof.intended_plan;
-      const box = document.createElement("p");
-      box.className = "form-msg success acct-continue";
-      box.innerHTML = `You picked <strong>${plans[p].name}</strong> when you signed up. <a href="subscribe.html?plan=${p}&period=once">Continue with ${plans[p].name}</a>`;
-      document.querySelector(".acct-grid").before(box);
-    }
+    settingsPanel();
 
     // Profile form
     const pf = $("profileForm");
@@ -71,7 +154,7 @@
       const v = pf.elements.display_name.value.trim();
       const { error } = await sb.from("profiles").update({ display_name: v, updated_at: new Date().toISOString() }).eq("id", user.id);
       say(pf, error ? "Couldn't save. Try again." : "Saved.", error ? "error" : "success");
-      if (!error) $("acctHello").textContent = v ? `Welcome, ${v.split(" ")[0]}` : "Your account";
+      if (!error) setName(v);
     });
 
     // Change password

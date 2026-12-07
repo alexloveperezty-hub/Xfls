@@ -34,87 +34,136 @@
     </div>
   </header>
 
-  <main class="acct-main">
-    <div class="acct container">
-      <p id="acctLoading" class="muted">Loading your account…</p>
-      <div id="acctBody" hidden>
-        <div class="acct-head">
-          <div>
-            <span class="eyebrow">Account</span>
-            <h1 id="acctHello">Your account</h1>
+  <main class="acct-main ac">
+    <p id="acctLoading" class="container muted ac-loading">Loading your account…</p>
+    <div id="acctBody" hidden>
+      <!-- Overview band -->
+      <section class="ac-hero on-dark">
+        <div class="container ac-hero-grid">
+          <div class="ac-who">
+            <div class="ac-avatar" id="acctAvatar" aria-hidden="true">B</div>
+            <div>
+              <h1 id="acctHello">Your account</h1>
+              <p class="ac-email mono" id="acctEmailTop"></p>
+              <div class="ac-plan-row">
+                <span class="ac-pill" id="acctPlanPill">Free plan</span>
+                <span class="ac-plan-note" id="acctPlanNote"></span>
+              </div>
+            </div>
           </div>
-          <button type="button" class="btn btn-ghost" data-signout>Log out</button>
+          <div class="ac-actions">
+            <button type="button" class="ac-icon-btn" id="openSettings" aria-haspopup="dialog">
+              <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+              <span>Settings</span>
+            </button>
+            <button type="button" class="ac-icon-btn" data-signout>
+              <svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              <span>Log out</span>
+            </button>
+          </div>
         </div>
 
-        <div class="acct-grid">
-          <section class="acct-card">
-            <h2>Plan</h2>
-            <p class="acct-plan" id="acctPlan">—</p>
-            <p class="muted small" id="acctPlanNote"></p>
-            <a href="index.html#plans" class="btn btn-primary">See plans</a>
-          </section>
-
-          <section class="acct-card">
-            <h2>Demo trading</h2>
-            <p class="acct-plan">Practice account</p>
-            <p class="muted small">Trade live prices and copy strategies with virtual money. Nothing real is bought or sold.</p>
-            <a href="trade.html" class="btn btn-primary">Open demo trading</a>
-          </section>
-
-          <section class="acct-card">
-            <h2>Account manager</h2>
-            <p class="acct-plan" id="acctMgr">—</p>
-            <p class="mono small" id="acctMgrContact"></p>
-            <p class="muted small" id="acctMgrNote">Your account manager looks after your practice account: funding, demo withdrawals and any questions.</p>
-          </section>
-
-          <section class="acct-card" id="acctAdmin" hidden>
-            <h2>Admin</h2>
-            <p class="acct-plan">Admin dashboard</p>
-            <p class="muted small">Fund practice accounts, set the starting amount and manage admins.</p>
-            <a href="admin.html" class="btn btn-primary">Open admin dashboard</a>
-          </section>
-
-          <section class="acct-card">
-            <h2>Profile</h2>
-            <dl class="acct-dl">
-              <dt>Email</dt><dd id="acctEmail" class="mono"></dd>
-              <dt>Member since</dt><dd id="acctSince"></dd>
+        <div class="container">
+          <div class="ac-wallet">
+            <div class="ac-wallet-main">
+              <span class="ac-label">Wallet balance</span>
+              <div class="ac-balance mono" id="acctBalance">$0.00</div>
+              <span class="ac-sub" id="acctBalanceSub">Practice account · USD</span>
+            </div>
+            <dl class="ac-stats">
+              <div><dt>Net P&amp;L</dt><dd class="mono" id="acctNet">$0.00</dd></div>
+              <div><dt>Closed trades</dt><dd class="mono" id="acctTrades">0</dd></div>
+              <div><dt>Win rate</dt><dd class="mono" id="acctWin">—</dd></div>
             </dl>
-            <form id="profileForm" novalidate>
-              <div class="field">
-                <label for="display_name">Display name</label>
-                <input id="display_name" name="display_name" type="text" autocomplete="name" />
-              </div>
-              <p class="form-msg" role="status"></p>
-              <button type="submit" class="btn btn-ghost">Save</button>
-            </form>
-          </section>
-
-          <section class="acct-card">
-            <h2>Security</h2>
-            <form id="passwordForm" method="post" action="#" novalidate>
-              <input name="username" type="email" autocomplete="username" hidden />
-              <div class="field">
-                <label for="password">New password</label>
-                <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" />
-                <p class="field-hint">At least 10 characters.</p>
-              </div>
-              <div class="field">
-                <label for="confirm">Confirm new password</label>
-                <input id="confirm" name="confirm" type="password" autocomplete="new-password" />
-              </div>
-              <p class="form-msg" role="status"></p>
-              <button type="submit" class="btn btn-ghost">Change password</button>
-            </form>
-            <hr class="acct-rule" />
-            <p class="muted small">Signed in on a shared or lost device?</p>
-            <button type="button" id="signOutAll" class="btn btn-ghost">Log out on all devices</button>
-          </section>
+            <div class="ac-wallet-cta">
+              <a href="trade.html" class="btn btn-primary">Start trading</a>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <!-- Below the band -->
+      <div class="container ac-grid">
+        <section class="ac-card ac-plan-card">
+          <div class="ac-card-head"><h2>Your plan</h2><span class="ac-tag" id="acctPlanTag">Free</span></div>
+          <p class="ac-big" id="acctPlan">Free plan</p>
+          <div class="ac-meter" id="acctMeterWrap" hidden><span id="acctMeter"></span></div>
+          <p class="ac-muted" id="acctPlanDetail"></p>
+          <div class="ac-plan-cta">
+            <a href="index.html#plans" class="btn btn-primary" id="acctUpgrade">Upgrade plan</a>
+            <a href="index.html#plans" class="ac-link">Compare plans</a>
+          </div>
+        </section>
+
+        <section class="ac-card">
+          <div class="ac-card-head"><h2>Account manager</h2></div>
+          <div class="ac-mgr">
+            <div class="ac-avatar sm" id="acctMgrAvatar" aria-hidden="true">?</div>
+            <div>
+              <p class="ac-mgr-name" id="acctMgr">—</p>
+              <p class="ac-muted mono small" id="acctMgrContact"></p>
+            </div>
+          </div>
+          <p class="ac-muted" id="acctMgrNote">Your account manager is here for questions about your account.</p>
+        </section>
+
+        <section class="ac-card ac-links">
+          <div class="ac-card-head"><h2>Go to</h2></div>
+          <a href="trade.html" class="ac-go"><span><b>Trading</b><em>Open trades on live prices</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="trade.html#copy" class="ac-go"><span><b>Copy trading</b><em>Follow a strategy</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="index.html#signals" class="ac-go"><span><b>Signals</b><em>The live feed</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a href="markets.html" class="ac-go"><span><b>Markets</b><em>Prices across every market</em></span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </section>
       </div>
     </div>
   </main>
+
+  <!-- Settings panel -->
+  <dialog class="ac-drawer" id="settings" aria-labelledby="settingsTitle">
+    <div class="ac-drawer-head">
+      <h2 id="settingsTitle">Settings</h2>
+      <button type="button" class="pay-close" data-close aria-label="Close">&times;</button>
+    </div>
+    <div class="ac-tabs" role="tablist">
+      <button type="button" role="tab" class="active" aria-selected="true" data-tab="tabProfile">Profile</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="tabSecurity">Security</button>
+    </div>
+
+    <div class="ac-tab" id="tabProfile" role="tabpanel">
+      <dl class="acct-dl">
+        <dt>Email</dt><dd id="acctEmail" class="mono"></dd>
+        <dt>Member since</dt><dd id="acctSince"></dd>
+      </dl>
+      <form id="profileForm" novalidate>
+        <div class="field">
+          <label for="display_name">Display name</label>
+          <input id="display_name" name="display_name" type="text" autocomplete="name" />
+        </div>
+        <p class="form-msg" role="status"></p>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </form>
+    </div>
+
+    <div class="ac-tab" id="tabSecurity" role="tabpanel" hidden>
+      <form id="passwordForm" method="post" action="#" novalidate>
+        <input name="username" type="email" autocomplete="username" hidden />
+        <div class="field">
+          <label for="password">New password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="10" />
+          <p class="field-hint">At least 10 characters.</p>
+        </div>
+        <div class="field">
+          <label for="confirm">Confirm new password</label>
+          <input id="confirm" name="confirm" type="password" autocomplete="new-password" />
+        </div>
+        <p class="form-msg" role="status"></p>
+        <button type="submit" class="btn btn-primary">Change password</button>
+      </form>
+      <hr class="acct-rule" />
+      <p class="ac-muted">Signed in on a shared or lost device?</p>
+      <button type="button" id="signOutAll" class="btn btn-ghost">Log out on all devices</button>
+    </div>
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
