@@ -74,31 +74,39 @@
         <button type="button" class="pay-close" aria-label="Close">&times;</button>
       </div>
       <p class="pay-demo" role="note"><strong>Payments are not active yet.</strong> Payment processing is not connected, and transfers will not activate or change your plan. Do not send funds until payment processing is enabled.</p>
-      <div class="pay-amount">
-        <div><span class="muted small">Amount</span><span class="mono" data-amount></span></div>
-        <button type="button" class="btn btn-ghost pay-copy" data-copy-amount>Copy</button>
-      </div>
-      <label class="pay-label" for="payCoin">Coin and network</label>
-      <select id="payCoin" class="pay-select">
-        ${PAYMENT_WALLETS.map((w, i) => `<option value="${i}">${w.coin} (${w.ticker}) · ${w.network}</option>`).join("")}
-      </select>
-      <div class="pay-addr">
-        <span class="muted small">Wallet address</span>
-        <code class="mono" data-address></code>
-        <button type="button" class="btn btn-primary btn-block pay-copy" data-copy-address>Copy address</button>
-      </div>
+      <button type="button" class="pay-amount pay-tap" data-copy-amount>
+        <span class="pay-tap-main"><span class="muted small">Amount</span><span class="mono" data-amount></span></span>
+        <span class="pay-tap-hint" aria-hidden="true">Tap to copy</span>
+      </button>
+      <span class="pay-label">Choose a coin and tap to copy its address</span>
+      <ul class="pay-coins">
+        ${PAYMENT_WALLETS.map((w, i) => `
+        <li><button type="button" class="pay-coin pay-tap" data-i="${i}" aria-label="Copy ${w.coin} ${w.ticker} address on ${w.network}">
+          <span class="pay-coin-tick mono">${w.ticker}</span>
+          <span class="pay-tap-main"><span class="pay-coin-name">${w.coin} <span class="muted small">· ${w.network}</span></span><code class="mono">${w.address}</code></span>
+          <span class="pay-tap-hint" aria-hidden="true">Tap to copy</span>
+        </button></li>`).join("")}
+      </ul>
       <p class="pay-status small" role="status" aria-live="polite"></p>`;
     document.body.appendChild(dlg);
 
     const status = dlg.querySelector(".pay-status");
-    const sel = dlg.querySelector("#payCoin");
-    const showAddr = () => { dlg.querySelector("[data-address]").textContent = PAYMENT_WALLETS[sel.value].address; status.textContent = ""; };
-    sel.addEventListener("change", showAddr);
-    showAddr();
-
-    const flash = async (text, label) => { status.textContent = (await copyText(text)) ? `${label} copied.` : "Couldn't copy. Select and copy it manually."; };
-    dlg.querySelector("[data-copy-address]").addEventListener("click", () => flash(PAYMENT_WALLETS[sel.value].address, "Address"));
-    dlg.querySelector("[data-copy-amount]").addEventListener("click", () => flash(dlg.dataset.amount, "Amount"));
+    // Tap a row: copy, flash "Copied" on that row, and announce it for screen readers.
+    const tap = async (btn, text, label) => {
+      const ok = await copyText(text);
+      status.textContent = ok ? `${label} copied.` : "Couldn't copy. Select and copy it manually.";
+      if (!ok) return;
+      dlg.querySelectorAll(".pay-tap.copied").forEach((b) => b !== btn && b.classList.remove("copied"));
+      btn.classList.remove("copied"); void btn.offsetWidth;          // restart the animation on repeat taps
+      btn.classList.add("copied");
+      clearTimeout(btn._t); btn._t = setTimeout(() => btn.classList.remove("copied"), 1600);
+    };
+    dlg.querySelectorAll(".pay-coin").forEach((btn) => btn.addEventListener("click", () => {
+      const w = PAYMENT_WALLETS[btn.dataset.i];
+      tap(btn, w.address, `${w.ticker} (${w.network}) address`);
+    }));
+    const amt = dlg.querySelector("[data-copy-amount]");
+    amt.addEventListener("click", () => tap(amt, dlg.dataset.amount, "Amount"));
     dlg.querySelector(".pay-close").addEventListener("click", () => dlg.close());
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });   // click on backdrop
     return dlg;
@@ -111,6 +119,7 @@
     modal.dataset.amount = String(price);
     modal.querySelector("[data-amount]").textContent = `${money(price)} USD · ${plan.name}, ${(PERIODS[period] || period).toLowerCase()}`;
     modal.querySelector(".pay-status").textContent = "";
+    modal.querySelectorAll(".pay-tap.copied").forEach((b) => b.classList.remove("copied"));
     modal.showModal();
     return { ok: true };
   }
