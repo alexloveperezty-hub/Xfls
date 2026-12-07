@@ -1,4 +1,7 @@
-/* Bullcrest Trade — live prices + randomized signal engine (test site) */
+/* Bullcrest Trade — live prices + signal feed.
+   Real signals come from TradingView via public.signals (see supabase/functions/tradingview-webhook).
+   The randomized engine keeps running alongside them; real signals take the hero card
+   while one is open, and the generator never touches them. */
 (() => {
   "use strict";
 
@@ -183,10 +186,12 @@
 
   // ---------- Feed table ----------
   let filter = "all";
+  const rowKey = (sg) => (sg.real ? "r" : "g") + sg.id;   // real and generated ids can overlap
+  const rrOf = (sg) => Math.abs((sg.tp2 || sg.tp1) - sg.entry) / Math.abs(sg.entry - (sg.slRisk || sg.sl));
   function rowHTML(sg) {
-    const st = { active: ["st-active", "Active"], tp1: ["st-tp", "TP1 Hit"], tp2: ["st-tp", "TP2 Hit"], sl: ["st-sl", "SL Hit"], be: ["st-be", "Breakeven"], cancel: ["st-be", "Cancelled"] }[sg.status];
+    const st = { pending: ["st-active", "Pending"], active: ["st-active", "Active"], tp1: ["st-tp", "TP1 Hit"], tp2: ["st-tp", "TP2 Hit"], sl: ["st-sl", "SL Hit"], be: ["st-be", "Breakeven"], closed: ["st-be", "Closed"], cancel: ["st-be", "Cancelled"] }[sg.status] || ["st-be", sg.status];
     const i = sg.inst;
-    const rr = Math.abs(sg.tp2 - sg.entry) / Math.abs(sg.entry - sg.sl);
+    const rr = rrOf(sg);
     return `<td class="mono muted">#${sg.id}</td>
       <td class="mono muted">${sg.at.toISOString().slice(11, 19)}</td>
       <td class="inst">${i.name}</td>
@@ -194,7 +199,7 @@
       <td class="mono">${fmt(i, sg.entry)}</td>
       <td class="mono down">${fmt(i, sg.sl)}</td>
       <td class="mono up">${fmt(i, sg.tp1)}</td>
-      <td class="mono up">${fmt(i, sg.tp2)}</td>
+      <td class="mono up">${sg.tp2 ? fmt(i, sg.tp2) : "—"}</td>
       <td class="mono">1:${rr.toFixed(1)}</td>
       <td class="mono muted">${sg.tf}</td>
       <td><span class="status ${st[0]}">${st[1]}</span></td>`;
@@ -204,19 +209,19 @@
     $("feedBody").innerHTML = signals
       .filter((s) => filter === "all" || s.inst.cat === filter)
       .slice(0, 40)
-      .map((s) => `<tr data-id="${s.id}">${rowHTML(s)}</tr>`).join("");
+      .map((s) => `<tr data-id="${rowKey(s)}">${rowHTML(s)}</tr>`).join("");
   }
   function addRow(sg) {
     if (!$("feedBody")) return;
     if (filter !== "all" && sg.inst.cat !== filter) return;
     const tr = document.createElement("tr");
-    tr.dataset.id = sg.id; tr.className = "new"; tr.innerHTML = rowHTML(sg);
+    tr.dataset.id = rowKey(sg); tr.className = "new"; tr.innerHTML = rowHTML(sg);
     const body = $("feedBody");
     body.prepend(tr);
     while (body.children.length > 40) body.lastChild.remove();
   }
   function refreshRow(sg) {
-    const tr = document.querySelector(`#feedBody tr[data-id="${sg.id}"]`);
+    const tr = document.querySelector(`#feedBody tr[data-id="${rowKey(sg)}"]`);
     if (tr) { tr.innerHTML = rowHTML(sg); tr.classList.remove("new"); void tr.offsetWidth; tr.classList.add("new"); }
   }
   function chipGroup(id, onPick) {
@@ -255,13 +260,14 @@
     const ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const gut = 96, pw = w - gut;
-    let lo = Math.min(...C.map((k) => k.l), sg.sl, sg.tp2, sg.entry), hi = Math.max(...C.map((k) => k.h), sg.sl, sg.tp2, sg.entry);
+    const far = sg.tp2 || sg.tp1;
+    let lo = Math.min(...C.map((k) => k.l), sg.sl, far, sg.entry), hi = Math.max(...C.map((k) => k.h), sg.sl, far, sg.entry);
     const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
     const Y = (v) => 6 + (hi - v) / (hi - lo) * (h - 12);
     // risk / reward zones from the signal candle onward
     const zx = Math.round(pw * 0.7);
     const zone = (a, b, col) => { ctx.fillStyle = col; ctx.fillRect(zx, Math.min(Y(a), Y(b)), pw - zx, Math.abs(Y(a) - Y(b))); };
-    zone(sg.entry, sg.sl, "rgba(255,92,122,.10)"); zone(sg.entry, sg.tp2, "rgba(34,211,154,.08)");
+    zone(sg.entry, sg.sl, "rgba(255,92,122,.10)"); zone(sg.entry, far, "rgba(34,211,154,.08)");
     // candles
     const cw = pw / C.length;
     C.forEach((k, n) => {
@@ -272,7 +278,7 @@
       ctx.fillRect(x - cw * 0.32, top, cw * 0.64, Math.max(1, Math.abs(Y(k.o) - Y(k.c))));
     });
     // level lines
-    const levels = [["TP2", sg.tp2, "#22d39a", [4, 4]], ["TP1", sg.tp1, "#22d39a", []], ["Entry", sg.entry, "#c9d2e3", [2, 3]], ["SL", sg.sl, "#ff5c7a", []]];
+    const levels = [["TP2", sg.tp2, "#22d39a", [4, 4]], ["TP1", sg.tp1, "#22d39a", []], ["Entry", sg.entry, "#c9d2e3", [2, 3]], ["SL", sg.sl, "#ff5c7a", []]].filter((l) => l[1]);
     levels.forEach(([, v, col, dash]) => {
       const y = Math.round(Y(v)) + 0.5;
       ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.globalAlpha = 0.75;
@@ -304,8 +310,7 @@
     $("hcEntry").textContent = fmt(i, sg.entry);
     $("hcSL").textContent = fmt(i, sg.sl);
     $("hcTP").textContent = fmt(i, sg.tp1);
-    const rr = Math.abs(sg.tp2 - sg.entry) / Math.abs(sg.entry - sg.sl);
-    $("hcNote").textContent = `${sg.setup} · ${sg.tf} · R:R 1:${rr.toFixed(1)} · ${sg.conf}% confidence`;
+    $("hcNote").textContent = [sg.setup, sg.tf, `R:R 1:${rrOf(sg).toFixed(1)}`, sg.conf ? `${sg.conf}% confidence` : ""].filter(Boolean).join(" · ");
     const card = $("heroCard"); card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 900);
   }
   function updateHero() {
@@ -347,9 +352,10 @@
   // ---------- Event engine ----------
   function eventNewSignal() {
     const sg = makeSignal();
-    signals.unshift(sg); if (signals.length > 120) signals.pop();
+    signals.unshift(sg);
+    if (signals.length > 120) { const k = signals.map((x) => !x.real).lastIndexOf(true); if (k >= 0) signals.splice(k, 1); }
     issuedToday++; if ($("liveCount")) $("liveCount").textContent = issuedToday;
-    addRow(sg); setHero(sg);
+    addRow(sg); if (!realHeroOpen()) setHero(sg);
     const i = sg.inst;
     toast({
       kind: sg.buy ? "buy" : "sell", icon: sg.buy ? "up" : "down",
@@ -359,7 +365,7 @@
   }
 
   function eventUpdate() {
-    const open = signals.filter((s) => !s.done && (s.status === "active" || s.status === "tp1" || s.status === "be"));
+    const open = signals.filter((s) => !s.real && !s.done && (s.status === "active" || s.status === "tp1" || s.status === "be"));
     if (!open.length) return eventNewSignal();
     const sg = pick(open);
     const i = sg.inst;
@@ -431,6 +437,74 @@
       ({ new: eventNewSignal, update: eventUpdate, news: eventNews, activity: eventActivity })[ev]();
       scheduleNext();
     }, delay);
+  }
+
+  // ---------- Real signals (TradingView -> public.signals) ----------
+  const sb = window.BT && window.BT.sb;
+  const real = new Map();                       // db id -> feed object
+  const DONE = new Set(["tp2", "sl", "be", "closed", "cancel"]);
+  // TradingView intervals: "15" -> M15, "240" -> H4, "D" -> D1, "1W" -> W1
+  function tfLabel(tf) {
+    if (!tf) return "";
+    const m = /^(\d+)?([SDWM])?$/i.exec(tf.trim()); if (!m) return tf;
+    const n = +(m[1] || 1), u = (m[2] || "").toUpperCase();
+    if (u) return (u === "S" ? "S" : u === "D" ? "D" : u === "W" ? "W" : "MN") + n;
+    return n % 1440 === 0 ? "D" + n / 1440 : n % 60 === 0 ? "H" + n / 60 : "M" + n;
+  }
+  function fromRow(r) {
+    const inst = BY[r.symbol]; if (!inst) return null;
+    const buy = r.side === "buy";
+    return {
+      id: r.id, real: true, inst, buy,
+      action: (buy ? "BUY" : "SELL") + (r.order_type === "market" ? "" : " " + r.order_type.toUpperCase()),
+      tf: tfLabel(r.timeframe), entry: +r.entry, sl: +r.sl, slRisk: +r.sl_initial, tp1: +r.tp1, tp2: r.tp2 ? +r.tp2 : null,
+      setup: r.note || r.strategy || "TradingView", at: new Date(r.issued_at), status: r.status, done: DONE.has(r.status),
+      exit: r.exit_price ? +r.exit_price : null, r: r.result_r == null ? null : +r.result_r,
+    };
+  }
+  const realHeroOpen = () => heroSig && heroSig.real && !heroSig.done;
+  const STATUS_TOAST = {
+    active: (sg) => ({ kind: "info", icon: "check", title: `Order filled: ${sg.inst.name} #${sg.id}`, body: `${sg.action} is now active from <span class="mono">${fmt(sg.inst, sg.entry)}</span>.` }),
+    tp1: (sg) => ({ kind: "tp", icon: "target", title: `TP1 hit: ${sg.inst.name} #${sg.id}`, body: sg.tp2 ? `The rest runs to TP2 <span class="mono">${fmt(sg.inst, sg.tp2)}</span>.` : "First target reached." }),
+    tp2: (sg) => ({ kind: "tp", icon: "check", title: `TP2 hit: ${sg.inst.name} #${sg.id}`, body: "Full target reached. The signal is closed." }),
+    sl: (sg) => ({ kind: "sell", icon: "stop", title: `Stop loss hit: ${sg.inst.name} #${sg.id}`, body: `${sg.action} stopped at <span class="mono">${fmt(sg.inst, sg.exit || sg.sl)}</span>.` }),
+    be: (sg) => ({ kind: "info", icon: "scale", title: `Closed at breakeven: ${sg.inst.name} #${sg.id}`, body: "The signal came back to entry." }),
+    closed: (sg) => ({ kind: "info", icon: "x", title: `Signal closed: ${sg.inst.name} #${sg.id}`, body: sg.exit ? `Closed at <span class="mono">${fmt(sg.inst, sg.exit)}</span>.` : "The signal is closed." }),
+    cancel: (sg) => ({ kind: "info", icon: "x", title: `Signal cancelled: ${sg.inst.name} #${sg.id}`, body: `The pending ${sg.action} was withdrawn before entry.` }),
+  };
+
+  // first = initial load: fill the feed quietly. Later polls toast new signals and status changes.
+  async function syncReal(first) {
+    if (!sb) return;
+    const { data, error } = await sb.from("signals")
+      .select("id, symbol, side, order_type, timeframe, entry, sl, sl_initial, tp1, tp2, status, strategy, note, exit_price, result_r, issued_at")
+      .order("issued_at", { ascending: false }).limit(40);
+    if (error || !data) return;
+    let changed = false;
+    for (const r of data.slice().reverse()) {     // oldest first, so the newest ends on top
+      const prev = real.get(r.id), sg = fromRow(r);
+      if (!sg) continue;
+      if (!prev) {
+        real.set(r.id, sg); signals.push(sg); changed = true;
+        if (!first) {
+          addRow(sg); setHero(sg);
+          if (sg.at.toISOString().slice(0, 10) === new Date().toISOString().slice(0, 10)) { issuedToday++; if ($("liveCount")) $("liveCount").textContent = issuedToday; }
+          toast({ kind: sg.buy ? "buy" : "sell", icon: sg.buy ? "up" : "down", title: `New signal: ${sg.action} ${sg.inst.name}`,
+            body: `Entry <span class="mono">${fmt(sg.inst, sg.entry)}</span> · SL <span class="mono">${fmt(sg.inst, sg.sl)}</span> · TP <span class="mono">${fmt(sg.inst, sg.tp1)}</span>${sg.tf ? ` (${sg.tf})` : ""}` });
+        }
+      } else if (prev.status !== sg.status || prev.sl !== sg.sl || prev.tp1 !== sg.tp1 || prev.tp2 !== sg.tp2 || prev.entry !== sg.entry) {
+        const statusMoved = prev.status !== sg.status;
+        Object.assign(prev, sg);                   // keep the same object: the feed and hero point at it
+        refreshRow(prev);
+        if (statusMoved && !first && STATUS_TOAST[prev.status]) toast(STATUS_TOAST[prev.status](prev));
+        if (heroSig === prev) setHero(prev);
+      }
+    }
+    if (first && changed) {
+      signals.sort((a, b) => b.at - a.at);
+      const today = new Date().toISOString().slice(0, 10);
+      issuedToday += [...real.values()].filter((sg) => sg.at.toISOString().slice(0, 10) === today).length;
+    }
   }
 
   // ---------- Backfill history ----------
@@ -518,13 +592,18 @@
     await Promise.race([Promise.all([seedForex(), pollCrypto(true)]), new Promise((r) => setTimeout(r, 2500))]);
     for (let k = 0; k < 40; k++) tickPrices();
 
-    backfill(); renderFeed(); setHero(signals[0]);
+    backfill();
+    if ($("feedBody")) await syncReal(true);
+    renderFeed();
+    setHero(signals.find((x) => x.real && !x.done) || signals[0]);
+    if ($("liveCount")) $("liveCount").textContent = issuedToday;
     updateTicker(); updateMarkets(); updateHero();
 
     setInterval(() => { tickPrices(); updateTicker(); updateMarkets(); updateHero(); }, 1000);
     setInterval(() => pollCrypto(false), 6000);
     setTimeout(eventNewSignal, 2200);
     setTimeout(scheduleNext, 5000);
+    if (sb && $("feedBody")) setInterval(() => syncReal(false), 15000);
   }
 
   boot();

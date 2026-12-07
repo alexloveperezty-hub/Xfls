@@ -204,6 +204,8 @@ p { font-size: 1rem; }
 .section.dark { background: var(--navy); }
 .section-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 48px; flex-wrap: wrap; }
 .section-head h2 { margin-top: 8px; }
+.section-sub { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+.on-dark .section-sub { color: #a7b2c8; }
 .section-head.center { justify-content: center; text-align: center; }
 .section-head.center > div { max-width: 760px; }
 .section-head.center .lead { margin: 14px auto 0; }
