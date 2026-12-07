@@ -135,6 +135,9 @@
     renderPlan(prof);
     renderWallet();
 
+    // Admin shortcut: only shown to admins (the dashboard checks access again on its own).
+    sb.rpc("is_admin").then(({ data }) => { if (data === true) $("acctAdminLink").hidden = false; });
+
     sb.rpc("my_account_manager").then(({ data }) => {
       const m = Array.isArray(data) ? data[0] : data;
       const has = !!(m && m.name);
