@@ -132,7 +132,7 @@
       busy(login, false);
       if (error) {
         if (/confirm/i.test(error.message)) {
-          say(login, "Please confirm your email first. Check your inbox for the link.");
+          say(login, "Please confirm your email first. Check your inbox for the link from Supabase Auth, which runs our sign-in.");
           const r = $("loginResend"); r.hidden = false; wireResend(r, email);
         } else {
           say(login, "Email or password is incorrect.");   // generic: don't reveal which emails exist
@@ -156,6 +156,7 @@
       await sb().auth.resetPasswordForEmail(email, { redirectTo: siteUrl("reset.html") });
       busy(forgot, false);
       say(forgot, "If an account exists for that email, we've sent a reset link.", "success");
+      const mn = document.getElementById("mailNote"); if (mn) mn.hidden = false;
       forgot.reset();
     });
   }

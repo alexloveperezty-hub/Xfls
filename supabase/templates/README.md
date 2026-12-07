@@ -12,7 +12,11 @@ Sign-up confirmation and password reset use **email links**. They are being move
 
 Built-in email limits: only a few emails per hour, may only deliver to members of the Supabase organization, and **email templates can't be edited on the free plan with the default sender**.
 
-## Brevo (custom SMTP)
+## Brevo (custom SMTP): paused until a domain is connected
+Until then emails come from Supabase Auth with Supabase's default design, and the
+sign-up / reset screens tell users that sender is expected (`.mail-note`). When Brevo
+is on, remove or reword those notes in `register.html`, `forgot.html` and `js/auth.js`.
+
 1. Brevo → Senders, Domains & Dedicated IPs: add and verify the sender (a domain with SPF/DKIM DNS records is best; a single verified address works to start).
 2. Brevo → SMTP & API → SMTP: copy the **SMTP login** and generate an **SMTP key**.
 3. Supabase → Authentication → Emails → SMTP Settings → enable custom SMTP:

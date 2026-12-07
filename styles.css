@@ -575,6 +575,10 @@ details p { color: var(--muted); margin-top: 10px; }
 .field-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .form-msg { font-size: .875rem; margin-bottom: 14px; padding: 10px 12px; border-left: 3px solid; }
 .form-msg:empty { display: none; }
+.mail-note { display: flex; gap: 10px; align-items: flex-start; font-size: .82rem; line-height: 1.5; color: var(--muted); background: var(--card-2); border: 1px solid var(--line); padding: 10px 12px; margin: 14px 0; }
+.mail-note[hidden] { display: none; }
+.mail-note .i { width: 18px; height: 18px; color: var(--accent-strong); margin-top: 1px; }
+.mail-note b { color: var(--heading); font-weight: 600; }
 .form-msg.error { color: var(--down); border-color: var(--down); background: color-mix(in srgb, var(--down) 8%, transparent); }
 .form-msg.success { color: var(--up); border-color: var(--up); background: color-mix(in srgb, var(--up) 8%, transparent); }
 form .btn-block + .btn-block { margin-top: 10px; }
