@@ -5,10 +5,9 @@
 (() => {
   "use strict";
   const ID = "bt-test-banner";
-  const DEFAULT_TEXT = "<strong>TEST SITE</strong> &mdash; This is a test project. All signals, prices, results and testimonials are made up. Not financial advice; no real services are offered.";
+  const DEFAULT_TEXT = "";
   // Pages can pick a variant with <html data-banner="demo">.
   const VARIANTS = {
-    demo: "<strong>DEMO TRADING</strong> &mdash; Practice account with virtual money for training only. No real funds or trades. Withdrawals are simulated: nothing is ever sent to any wallet, and nothing can be deposited. Test project; not financial advice.",
   };
   const TEXT = VARIANTS[document.documentElement.dataset.banner] || DEFAULT_TEXT;
 

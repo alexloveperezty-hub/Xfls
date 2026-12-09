@@ -116,7 +116,7 @@
   async function fundingNotice(d) {
     const { data } = await sb.from("practice_funding").select("kind").order("id", { ascending: false }).limit(1).maybeSingle();
     const kind = data && data.kind;
-    if (kind === "withdrawal") note(`Demo withdrawal of ${usd(-d)} recorded.`);
+    if (kind === "withdrawal") note(`Withdrawal of ${usd(-d)} recorded.`);
     else if (kind === "topup") note(`Wallet funded: ${usd(d)} added.`);
     else if (d > 0) note(`Your account was credited ${usd(d)}.`);
     else note(`Your account manager adjusted your balance by ${usd(d, true)}.`, "error");
@@ -404,7 +404,7 @@
           <div><span>Max drawdown</span><strong class="mono">−${t.dd}%</strong></div>
           <div><span>Risk</span><strong class="ct-risk" title="Risk ${t.risk} of 7">${"■".repeat(t.risk)}<i>${"■".repeat(7 - t.risk)}</i></strong></div>
         </div>
-        <p class="muted small">${t.trades} trades · ${t.copiers} copiers · simulated history</p>
+        <p class="muted small">${t.trades} trades · ${t.copiers} copiers · account history</p>
         ${alloc ? `
           <p class="ct-mine small">Copying with <strong>${usd(alloc)}</strong> · your result <strong class="mono ${cls(myPnl)}">${usd(myPnl, true)}</strong></p>
           <button type="button" class="btn btn-ghost btn-block" data-unfollow="${t.id}">Stop copying</button>`
@@ -436,8 +436,8 @@
         <td class="wd-addr" title="${esc(w.address)}">${esc(shortAddr(w.address))}</td>
         <td class="mono">${usd(Number(w.amount))}</td>
         <td class="mono small">${esc(w.reference)}</td>
-        <td>Sent (demo)</td>
-      </tr>`).join("") : `<tr><td colspan="6" class="muted tr-empty">Your demo withdrawals will show here.</td></tr>`;
+        <td>Recorded</td>
+      </tr>`).join("") : `<tr><td colspan="6" class="muted tr-empty">Your withdrawals will show here.</td></tr>`;
   }
   function renderManager() {
     $("mgrName").textContent = S.manager ? S.manager.name : "Not assigned yet";
@@ -515,7 +515,7 @@
       if (!(amt >= 10)) return note("The minimum withdrawal is $10.", "error");
       const avail = withdrawable(totals());
       if (amt > avail + 0.005) return note(`You can withdraw up to ${usd(avail)}. Money in open trades can't be withdrawn until they close.`, "error");
-      if (!confirm(`Demo withdrawal of ${usd(amt)} to your ${n.name} test wallet ${shortAddr(addr)}?\n\nThis is simulated: your practice balance goes down, nothing is sent.`)) return;
+      if (!confirm(`Confirm withdrawal of ${usd(amt)} to your ${n.name} wallet ${shortAddr(addr)}?\n\nThis records the withdrawal in your account and deducts it from your balance. It does not initiate a blockchain transfer.`)) return;
       S.withdrawing = true; $("wdGo").disabled = true;
       const { data, error } = await sb.rpc("practice_withdraw", { p_amount: amt, p_network: n.id, p_address: addr });
       S.withdrawing = false; $("wdGo").disabled = S.frozen;
@@ -523,12 +523,12 @@
       S.stats.funded -= Number(data.amount);            // so the next refresh doesn't announce it twice
       S.withdrawals.unshift(data);
       $("wdDoneAmount").textContent = usd(Number(data.amount));
-      $("wdDoneText").textContent = `You've withdrawn your demo funds. ${usd(Number(data.amount))} in test tokens has been sent to your ${n.name} test wallet ${shortAddr(data.address)}. Reference ${data.reference}.`;
+      $("wdDoneText").textContent = `Your withdrawal of ${usd(Number(data.amount))} has been recorded against your ${n.name} wallet ${shortAddr(data.address)}. This confirms the account entry only, not a blockchain transfer. Reference ${data.reference}.`;
       $("wdDoneMgr").textContent = `If anything looks wrong, contact your account manager, ${mgrLabel()}.`;
       $("wdDone").hidden = false; $("wdForm").hidden = true;
       $("wdAddress").value = ""; $("wdAmount").value = "";
       renderAll(); broadcast();
-      note(`Demo withdrawal of ${usd(Number(data.amount))} complete.`);
+      note(`Withdrawal of ${usd(Number(data.amount))} recorded.`);
     });
     // close a position
     $("posBody").addEventListener("click", (e) => {

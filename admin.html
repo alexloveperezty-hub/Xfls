@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Admin — Bullcrest Trade</title>
-  <meta name="description" content="Bullcrest Trade admin: practice account funding." />
+  <meta name="description" content="Bullcrest Trade admin: account funding." />
   <meta name="robots" content="noindex" />
   <script>try { const t = localStorage.getItem("bt-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -66,7 +66,7 @@
         <div class="acct-grid adm-grid">
           <form class="acct-card" id="startForm" novalidate>
             <h2>Starting amount</h2>
-            <p class="muted small">What every new practice account gets the first time it opens. Existing accounts aren't changed.</p>
+            <p class="muted small">What every new trading account receives the first time it opens. Existing accounts aren't changed.</p>
             <div class="field">
               <label for="startAmt">Amount (USD)</label>
               <input id="startAmt" type="number" min="0" step="100" inputmode="decimal" required />
@@ -76,7 +76,7 @@
 
           <form class="acct-card" id="allForm" novalidate>
             <h2>Credit everyone</h2>
-            <p class="muted small">Adds the same amount to every registered account, including ones that haven't opened demo trading yet.</p>
+            <p class="muted small">Adds the same amount to every registered account, including accounts that have not opened the trading area yet.</p>
             <div class="field">
               <label for="allAmt">Amount (USD)</label>
               <input id="allAmt" type="number" min="1" step="100" inputmode="decimal" required />
@@ -304,9 +304,9 @@
       <div class="tr-table-wrap adm-scroll">
         <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Type</th><th>Amount</th><th>Note</th><th>By</th></tr></thead><tbody id="umFunding"></tbody></table>
       </div>
-      <h3 class="adm-sub">Demo withdrawals</h3>
+      <h3 class="adm-sub">Withdrawals</h3>
       <div class="tr-table-wrap adm-scroll">
-        <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Network</th><th>Test wallet</th><th>Amount</th><th>Reference</th></tr></thead><tbody id="umWithdrawals"></tbody></table>
+        <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Network</th><th>Wallet address</th><th>Amount</th><th>Reference</th></tr></thead><tbody id="umWithdrawals"></tbody></table>
       </div>
       <h3 class="adm-sub">Closed trades</h3>
       <div class="tr-table-wrap adm-scroll">
@@ -350,7 +350,7 @@
         <select id="ctPattern" class="pay-select"></select>
       </div>
       <dl class="ct-pattern" id="ctPatternInfo"></dl>
-      <p class="field-hint">Trades are simulated from this pattern: 50/50 buy or sell, no edge, with a stop loss and take profit on every trade. The track record on the card is generated and stays the same for this trader.</p>
+      <p class="field-hint">Each trade follows this configured pattern: 50/50 buy or sell, with a stop loss and take profit on every trade. The track record shown on the card is generated and remains fixed for this trader.</p>
 
       <label class="ct-check"><input type="checkbox" id="ctActive" checked /> Listed on the trade page (untick to pause)</label>
 

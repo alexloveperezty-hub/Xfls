@@ -119,7 +119,7 @@
         </section>
 
         <section class="tr-panel" id="tabCopy" hidden>
-          <p class="muted tr-intro">Pick a strategy and choose how much of your account balance to allocate. Each trade it opens is copied into your trading account, sized from your allocation. These traders are fictional and trade at random with no edge, so expect losses as well as gains. They only place trades while this page is open.</p>
+          <p class="muted tr-intro">Pick a strategy and choose how much of your account balance to allocate. Each trade it opens is copied into your trading account, sized from your allocation.</p>
           <div class="tr-traders" id="trTraders"></div>
         </section>
 
@@ -141,11 +141,11 @@
                 <div><span>Balance</span><strong id="wdBal" class="mono">—</strong></div>
               </div>
               <div class="field">
-                <label for="wdNetwork">Blockchain (test network)</label>
+                <label for="wdNetwork">Blockchain</label>
                 <select id="wdNetwork" class="pay-select"></select>
               </div>
               <div class="field">
-                <label for="wdAddress">Your test wallet address</label>
+                <label for="wdAddress">Your wallet address</label>
                 <input id="wdAddress" class="wd-input mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
                 <p class="field-hint" id="wdHint"></p>
               </div>
@@ -155,7 +155,7 @@
                 <p class="field-hint">Minimum $10. Money in open trades can't be withdrawn until they close.</p>
               </div>
               <button type="submit" class="btn btn-primary btn-block" id="wdGo">Withdraw funds</button>
-              <p class="muted small">Simulated. Your balance goes down; no tokens are sent.</p>
+              
             </form>
 
             <div class="acct-card">
@@ -170,7 +170,7 @@
             <h2>Withdrawal history</h2>
             <div class="tr-table-wrap">
               <table class="tr-table">
-                <thead><tr><th>Date</th><th>Network</th><th>Test wallet</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
+                <thead><tr><th>Date</th><th>Network</th><th>Wallet</th><th>Amount</th><th>Reference</th><th>Status</th></tr></thead>
                 <tbody id="wdBody"></tbody>
               </table>
             </div>

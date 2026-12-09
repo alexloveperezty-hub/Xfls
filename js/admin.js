@@ -16,7 +16,7 @@
   const px = (n) => { const v = Number(n); return v.toLocaleString("en-US", { maximumFractionDigits: v >= 1000 ? 1 : v >= 10 ? 3 : 5 }); };
   const isoDay = (d) => new Date(d).toISOString().slice(0, 10);
 
-  const KIND = { starting: "Starting", credit: "Credit", debit: "Debit", adjustment: "Set balance", withdrawal: "Withdrawal (demo)", topup: "Top-up (by user)" };
+  const KIND = { starting: "Starting", credit: "Credit", debit: "Debit", adjustment: "Set balance", withdrawal: "Withdrawal", topup: "Top-up (by user)" };
   const REASON = { sl: "Stop loss", tp: "Take profit", stop_out: "Stop out", stop_copy: "Copy stopped", manual: "Closed", admin: "Closed by admin" };
   const PLAN = { none: "No plan", trial: "Free trial", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
 
@@ -381,7 +381,7 @@
     $("umTitle").textContent = r.display_name || r.email;
     $("umEmail").textContent = r.email;
     $("umBadges").innerHTML = badges(r);
-    $("umFundLine").textContent = `Funded ${usd(r.funded)} · withdrawn ${usd(r.withdrawn)} (demo) · closed-trade P&L ${usd(r.net, true)} · manager: ${r.manager_name || "none"}`;
+    $("umFundLine").textContent = `Funded ${usd(r.funded)} · withdrawn ${usd(r.withdrawn)} · closed-trade P&L ${usd(r.net, true)} · manager: ${r.manager_name || "none"}`;
     if (!refresh || !$("mgrForm").contains(document.activeElement)) {
       $("mgrSel").innerHTML = `<option value="">No manager</option>` + S.admins.filter((a) => a.is_manager).map((a) => `<option value="${a.user_id}">${esc(a.name)} (${esc(a.email)})</option>`).join("");
       $("mgrSel").value = r.manager_id || "";
@@ -517,7 +517,7 @@
         <tr><td>${when(x.created_at)}</td><td>${esc(S.networks[x.network] || x.network)}</td>
         <td class="mono small" title="${esc(x.address)}">${esc(x.address.length > 18 ? x.address.slice(0, 10) + "…" + x.address.slice(-6) : x.address)}</td>
         <td class="mono">${usd(Number(x.amount))}</td><td class="mono small">${esc(x.reference)}</td></tr>`).join("")
-      : `<tr><td colspan="5" class="tr-empty muted">No demo withdrawals.</td></tr>`;
+      : `<tr><td colspan="5" class="tr-empty muted">No withdrawals yet.</td></tr>`;
     $("umFunding").innerHTML = f.error ? `<tr><td colspan="5" class="tr-empty muted">Couldn't load.</td></tr>`
       : (f.data || []).length ? f.data.map((x) => fundRow(x, false)).join("") : `<tr><td colspan="5" class="tr-empty muted">No funding yet.</td></tr>`;
     $("umTrades").innerHTML = t.error ? `<tr><td colspan="6" class="tr-empty muted">Couldn't load.</td></tr>`
@@ -782,7 +782,7 @@
       busy(e.submitter || e.target.querySelector("button"), async () => {
         const { error } = await sb.rpc("admin_set_starting_funding", { p_amount: amt });
         if (error) return note(errText(error), "error");
-        note(`New practice accounts will start with ${usd(amt)}.`);
+        note(`New trading accounts will start with ${usd(amt)}.`);
         await reload();
       });
     });
