@@ -20,8 +20,12 @@
   const REASON = { sl: "Stop loss", tp: "Take profit", stop_out: "Stop out", stop_copy: "Copy stopped", manual: "Closed", admin: "Closed by admin" };
   const PLAN = { none: "No plan", trial: "Free trial", bronze: "Bronze", silver: "Silver", gold: "Gold", premium: "Premium", vip: "VIP Trading Ultimate" };
 
+  const C = window.BTCopy;
   const S = { me: null, accounts: [], admins: [], networks: {}, funding: [], settings: null, current: null, mode: "credit",
+    traders: [], ct: { id: null, avatar: null },   // copy traders + the one open in the editor
+    activity: [], follows: [], notes: [],           // admin log (dashboard) + the open user's copy trading and notes
     quotes: {}, open: [] };   // live: server quotes by symbol + every open trade (admins can read all)
+  const traderName = (src) => { const t = S.traders.find((x) => x.id === src); return t ? t.name : src; };
 
   function note(text, kind = "info") {
     const box = $("admNote");
@@ -93,15 +97,19 @@
 
   // ---------- Data ----------
   async function load() {
-    const [a, f, s, ad, nw] = await Promise.all([
+    const [a, f, s, ad, nw, ct, act] = await Promise.all([
       sb.rpc("admin_list_accounts"),
       sb.rpc("admin_funding_history", { p_user: null, p_limit: 50 }),
       sb.from("practice_settings").select("*").maybeSingle(),
       sb.rpc("admin_list_admins"),
       sb.from("withdrawal_networks").select("id,name"),
+      sb.rpc("admin_list_copy_traders"),
+      sb.rpc("admin_activity", { p_user: null, p_limit: 200 }),
     ]);
-    const err = a.error || f.error || s.error || ad.error || nw.error;
+    const err = a.error || f.error || s.error || ad.error || nw.error || ct.error || act.error;
     if (err) throw err;
+    S.traders = ct.data || [];
+    S.activity = act.data || [];
     S.accounts = (a.data || []).map((r) => ({ ...r, funded: Number(r.funded), withdrawn: Number(r.withdrawn), net: Number(r.net), open_margin: Number(r.open_margin),
       balance: Number(r.funded) - Number(r.withdrawn) + Number(r.net) }));
     S.admins = ad.data || [];
@@ -113,7 +121,11 @@
     try {
       await Promise.all([load(), pollLive()]);
       render();
-      if (S.current) { S.current = S.accounts.find((x) => x.user_id === S.current.user_id) || null; if (S.current) renderUser(true); }
+      if (S.current) {
+        S.current = S.accounts.find((x) => x.user_id === S.current.user_id) || null;
+        if (S.current) { renderUser(true); loadFollows(S.current); loadUserActivity(S.current); }
+        else $("userModal").close();                        // the account was deleted
+      }
     } catch (e) { console.error(e); note("Couldn't load data. " + errText(e), "error"); }
   }
 
@@ -125,12 +137,184 @@
     $("mBalance").textContent = usd(tot.balance);
     $("mStart").textContent = usd(S.settings.starting_funding);
     if (document.activeElement !== $("startAmt")) $("startAmt").value = Number(S.settings.starting_funding);
-    renderAccounts(); renderFunding(); renderAdmins(); renderLive();
+    renderAccounts(); renderFunding(); renderAdmins(); renderCopyTraders(); renderActivity(); renderLive();
+  }
+
+  // ---------- Activity log ----------
+  const money = (v) => usd(Number(v) || 0);
+  function actText(l) {
+    const d = l.details || {}, tn = d.trader ? traderName(d.trader) : "";
+    switch (l.action) {
+      case "funding": return `${{ credit: "Credited", debit: "Debited", adjustment: "Set balance:" }[d.kind] || "Funding"} ${usd(Number(d.amount), d.kind === "adjustment")}${d.note ? ` (“${d.note}”)` : ""}`;
+      case "plan_changed": return `Plan: ${PLAN[d.from] || d.from || "none"} → ${PLAN[d.to] || d.to || "none"}${d.to === "trial" && d.trial_ends_at ? ` until ${day(d.trial_ends_at)}` : ""}`;
+      case "manager_changed": return `Account manager: ${d.from || "none"} → ${d.to || "none"}`;
+      case "profile_changed": return [d.name_to !== undefined ? `Name: “${d.name_from || ""}” → “${d.name_to || ""}”` : "", d.email_to ? `Email: ${d.email_from} → ${d.email_to}` : ""].filter(Boolean).join(" · ");
+      case "trading_frozen": return `Froze trading${d.reason ? ` (“${d.reason}”)` : ""}`;
+      case "trading_unfrozen": return "Unfroze trading";
+      case "trade_closed": return `Closed ${d.symbol} ${String(d.side || "").toUpperCase()} at ${usd(Number(d.pnl), true)}${d.source && d.source !== "manual" ? ` (copy: ${traderName(d.source)})` : ""}`;
+      case "signin_blocked": return `Blocked sign-in${d.reason ? ` (“${d.reason}”)` : ""}`;
+      case "signin_unblocked": return "Unblocked sign-in";
+      case "account_deleted": return `Deleted the account${d.name ? ` of ${d.name}` : ""} (${d.email || "unknown"})`;
+      case "reset_link_sent": return "Sent a password reset link";
+      case "copy_amount_changed": return `Copy amount for ${tn}: ${money(d.from)} → ${money(d.to)}`;
+      case "copy_stopped": return `Stopped copying ${tn}${d.closed_trades ? `, closed ${d.closed_trades} trade${d.closed_trades === 1 ? "" : "s"}` : ""}`;
+      case "note_added": return `Added a note: “${d.note}”`;
+      case "note_deleted": return `Deleted a note: “${d.note}”`;
+      case "admin_added": return "Made admin";
+      case "admin_removed": return "Removed admin access";
+      case "made_manager": return "Made account manager";
+      case "made_general_admin": return "Made general admin";
+      case "copy_trader_created": return `Created copy trader ${d.name} (${C.get(d.pattern).label})`;
+      case "copy_trader_deleted": return `Deleted copy trader ${d.name}`;
+      case "copy_trader_edited": return `Edited copy trader ${d.name}: ` + [d.name_from ? `renamed from ${d.name_from}` : "", d.pattern_to ? `pattern → ${C.get(d.pattern_to).label}` : "",
+        d.active === true ? "resumed" : d.active === false ? "paused" : "", d.description ? "description" : "", d.picture ? "picture" : ""].filter(Boolean).join(", ");
+      case "starting_amount": return `Starting amount: ${money(d.from)} → ${money(d.to)}`;
+      default: return l.action;
+    }
+  }
+  const actWho = (l) => esc(l.admin_name || l.admin_email || "—");
+  const actTarget = (l) => l.target_user || l.target_email ? `${esc(l.target_name || l.target_email || "Deleted user")}${l.target_name && l.target_email ? `<span class="tr-src mono">${esc(l.target_email)}</span>` : ""}` : '<span class="muted">Site-wide</span>';
+
+  function renderActivity() {
+    const q = $("actSearch").value.trim().toLowerCase();
+    const list = S.activity.filter((l) => !q || [l.admin_name, l.admin_email, l.target_name, l.target_email, actText(l)].some((v) => String(v || "").toLowerCase().includes(q)));
+    $("actBody").innerHTML = list.length ? list.map((l) => `
+      <tr><td>${when(l.at)}</td><td>${actWho(l)}</td><td>${actTarget(l)}</td><td>${esc(actText(l))}</td></tr>`).join("")
+      : `<tr><td colspan="4" class="tr-empty muted">${q ? "Nothing matches." : "No admin activity yet."}</td></tr>`;
+  }
+
+  // ---------- Copy traders ----------
+  const initials = (name) => esc(String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?");
+  const avatarHtml = (t, cls = "ct-avatar") => t.avatar ? `<img class="${cls} ct-photo" src="${esc(t.avatar)}" alt="" />` : `<div class="${cls}" aria-hidden="true">${initials(t.name)}</div>`;
+
+  function renderCopyTraders() {
+    $("ctCount").textContent = S.traders.length;
+    $("ctList").innerHTML = S.traders.length ? S.traders.map((t) => {
+      const p = C.get(t.pattern);
+      return `
+      <article class="adm-ct${t.active ? "" : " paused"}">
+        <div class="ct-head">${avatarHtml(t)}
+          <div><h3>${esc(t.name)}${t.active ? "" : ' <span class="adm-tag warn">Paused</span>'}</h3>
+          <p class="muted small">${esc(t.description || p.summary)}</p></div>
+        </div>
+        <p class="small"><strong>${esc(p.label)}</strong> · risk ${p.risk}/7${C.PATTERNS[t.pattern] ? "" : ' <span class="down">(unknown pattern, using default)</span>'}</p>
+        <p class="muted small">${t.copiers} user${t.copiers === 1 ? "" : "s"} copying · ${t.open_trades} open trade${t.open_trades === 1 ? "" : "s"}</p>
+        <div class="adm-admin-actions">
+          <button type="button" class="btn btn-ghost tr-close" data-ctedit="${t.id}">Edit</button>
+          <button type="button" class="btn btn-ghost tr-close" data-ctpause="${t.id}">${t.active ? "Pause" : "Resume"}</button>
+        </div>
+      </article>`;
+    }).join("") : `<p class="muted">No copy traders yet. Create one and it appears on everyone's trade page.</p>`;
+  }
+
+  function ctPreview() {
+    const el = $("ctPreview"), a = S.ct.avatar;
+    el.innerHTML = a ? `<img src="${esc(a)}" alt="" />` : initials($("ctName").value);
+    el.classList.toggle("ct-photo", !!a);
+    $("ctNoPic").hidden = !a;
+  }
+  function ctPatternInfo() {
+    const key = $("ctPattern").value;
+    $("ctPatternInfo").innerHTML = C.describe(key).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
+    $("ctDesc").placeholder = C.get(key).summary;
+  }
+  function ctSay(text, kind = "error") { const b = $("ctMsg"); b.textContent = text || ""; b.className = "form-msg" + (text ? " " + kind : ""); }
+
+  function openCopyTrader(id) {
+    const t = id ? S.traders.find((x) => x.id === id) : null;
+    S.ct = { id: t ? t.id : null, avatar: t ? t.avatar : null };
+    $("ctTitle").textContent = t ? `Edit ${t.name}` : "New copy trader";
+    $("ctName").value = t ? t.name : "";
+    $("ctDesc").value = t ? t.description : "";
+    $("ctPattern").innerHTML = Object.entries(C.PATTERNS).map(([k, p]) => `<option value="${k}">${esc(p.label)} (risk ${p.risk}/7)</option>`).join("");
+    $("ctPattern").value = t && C.PATTERNS[t.pattern] ? t.pattern : C.DEFAULT;
+    $("ctActive").checked = t ? t.active : true;
+    $("ctSave").textContent = t ? "Save changes" : "Create copy trader";
+    $("ctDelete").hidden = !t;
+    $("ctFile").value = "";
+    ctSay(""); ctPreview(); ctPatternInfo();
+    $("ctModal").showModal();
+    if (!t) $("ctName").focus();
+  }
+
+  // Square-crop and shrink a picture to 256 px, stored as a small data URL on the trader row.
+  function shrinkImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return reject(new Error("Use a PNG, JPG or WebP picture."));
+      if (file.size > 15 * 1024 * 1024) return reject(new Error("That picture is too large (15 MB max)."));
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const n = 256, s = Math.min(img.naturalWidth, img.naturalHeight);
+        const cv = document.createElement("canvas"); cv.width = cv.height = n;
+        const cx = cv.getContext("2d");
+        cx.fillStyle = "#fff"; cx.fillRect(0, 0, n, n);
+        cx.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, n, n);
+        URL.revokeObjectURL(url);
+        let out = cv.toDataURL("image/webp", 0.85);
+        if (!out.startsWith("data:image/webp")) out = cv.toDataURL("image/jpeg", 0.85);   // browsers without WebP encoding
+        resolve(out);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Couldn't read that picture.")); };
+      img.src = url;
+    });
+  }
+
+  function wireCopyTraders() {
+    $("ctNew").addEventListener("click", () => openCopyTrader(null));
+    $("ctClose").addEventListener("click", () => $("ctModal").close());
+    $("ctName").addEventListener("input", () => { if (!S.ct.avatar) ctPreview(); });
+    $("ctPattern").addEventListener("change", ctPatternInfo);
+    $("ctNoPic").addEventListener("click", () => { S.ct.avatar = null; $("ctFile").value = ""; ctPreview(); });
+    $("ctFile").addEventListener("change", async () => {
+      const f = $("ctFile").files[0]; if (!f) return;
+      try { S.ct.avatar = await shrinkImage(f); ctSay(""); ctPreview(); }
+      catch (e) { ctSay(errText(e)); $("ctFile").value = ""; }
+    });
+    $("ctList").addEventListener("click", (e) => {
+      const ed = e.target.closest("[data-ctedit]");
+      if (ed) return openCopyTrader(ed.dataset.ctedit);
+      const pa = e.target.closest("[data-ctpause]"); if (!pa) return;
+      const t = S.traders.find((x) => x.id === pa.dataset.ctpause); if (!t) return;
+      busy(pa, async () => {
+        const { error } = await sb.rpc("admin_save_copy_trader", { p_id: t.id, p_name: t.name, p_description: t.description,
+          p_avatar: t.avatar, p_pattern: t.pattern, p_active: !t.active });
+        if (error) return note(errText(error), "error");
+        note(t.active ? `${t.name} paused. It's hidden from new users and places no new trades.` : `${t.name} is listed again.`);
+        await reload();
+      });
+    });
+    $("ctForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("ctName").value.trim();
+      if (name.length < 2) { ctSay("Give the trader a name (at least 2 characters)."); return $("ctName").focus(); }
+      const editing = S.ct.id;
+      busy($("ctSave"), async () => {
+        const { error } = await sb.rpc("admin_save_copy_trader", { p_id: editing, p_name: name, p_description: $("ctDesc").value.trim(),
+          p_avatar: S.ct.avatar, p_pattern: $("ctPattern").value, p_active: $("ctActive").checked });
+        if (error) return ctSay(errText(error));
+        $("ctModal").close();
+        note(editing ? `${name} saved.` : `${name} created. Users see it on the trade page within a minute.`);
+        await reload();
+      });
+    });
+    $("ctDelete").addEventListener("click", () => {
+      const t = S.traders.find((x) => x.id === S.ct.id); if (!t) return;
+      const who = t.copiers ? `\n\n${t.copiers} user${t.copiers === 1 ? " is" : "s are"} copying it and will stop. Copied trades that are still open stay open until their stop loss / take profit or the user closes them.` : "";
+      if (!confirm(`Delete ${t.name}? This can't be undone. To hide it for now, untick "Listed" instead.${who}`)) return;
+      busy($("ctDelete"), async () => {
+        const { error } = await sb.rpc("admin_delete_copy_trader", { p_id: t.id });
+        if (error) return ctSay(errText(error));
+        $("ctModal").close();
+        note(`${t.name} deleted.`);
+        await reload();
+      });
+    });
   }
 
   function badges(r) {
     const p = planOf(r);
-    return (r.frozen ? '<span class="adm-tag warn">Frozen</span>' : "")
+    return (r.blocked ? '<span class="adm-tag warn">Blocked</span>' : "")
+      + (r.frozen ? '<span class="adm-tag warn">Frozen</span>' : "")
       + (r.is_admin ? '<span class="adm-tag">Admin</span>' : "")
       + `<span class="adm-tag plain">${PLAN[p] || esc(p)}</span>`;
   }
@@ -141,8 +325,8 @@
     $("accCount").textContent = list.length;
     $("accBody").innerHTML = list.length ? list.map((r) => `
       <tr>
-        <td><strong>${esc(r.display_name || r.email)}</strong>${r.frozen ? ' <span class="adm-tag warn">Frozen</span>' : ""}${r.is_admin ? ' <span class="adm-tag">Admin</span>' : ""}
-          <span class="tr-src mono">${esc(r.display_name ? r.email : "")}</span><span class="tr-src">Joined ${day(r.signed_up)}</span></td>
+        <td><strong>${esc(r.display_name || r.email)}</strong>${r.blocked ? ' <span class="adm-tag warn">Blocked</span>' : ""}${r.frozen ? ' <span class="adm-tag warn">Frozen</span>' : ""}${r.is_admin ? ' <span class="adm-tag">Admin</span>' : ""}${r.notes ? ` <span class="adm-tag plain" title="Admin notes">${r.notes} note${r.notes === 1 ? "" : "s"}</span>` : ""}
+          <span class="tr-src mono">${esc(r.display_name ? r.email : "")}</span><span class="tr-src">Joined ${day(r.signed_up)}${r.email_confirmed ? "" : " · email not confirmed"}${r.copying ? ` · copying ${r.copying}` : ""}</span></td>
         <td class="small">${esc(planText(r))}${r.is_admin ? "" : `<span class="tr-src">Manager: ${esc(r.manager_name || "none")}</span>`}</td>
         <td class="mono"><strong>${usd(r.balance)}</strong></td>
         <td class="mono" data-livecount="${r.user_id}"></td>
@@ -185,6 +369,8 @@
     S.current = S.accounts.find((x) => x.user_id === id);
     if (!S.current) return;
     setMode("credit"); $("fundAmt").value = ""; $("fundNote").value = ""; say("");
+    $("noteBody").value = ""; $("blockReason").value = "";
+    S.follows = []; S.notes = [];
     showTab("umFunds");
     renderUser(false);
     $("userModal").showModal();
@@ -218,7 +404,69 @@
     $("freezeReasonField").hidden = r.frozen;
     $("freezeGo").textContent = r.frozen ? "Unfreeze trading" : "Freeze trading";
 
+    // Account tab
+    if (!refresh || !$("profForm").contains(document.activeElement)) { $("profName").value = r.display_name || ""; $("profEmail").value = r.email || ""; }
+    $("signinNow").textContent = `Email ${r.email_confirmed ? "confirmed" : "not confirmed yet"} · last signed in ${r.last_sign_in ? when(r.last_sign_in) : "never"}.`;
+    $("blockNow").innerHTML = r.blocked
+      ? `<strong class="down">Blocked.</strong> This user can't sign in.${r.block_reason ? ` Reason: “${esc(r.block_reason)}”` : ""}`
+      : "Not blocked. Blocking signs the user out everywhere and stops them signing in. Their data is kept.";
+    $("blockReasonField").hidden = r.blocked;
+    $("blockGo").textContent = r.blocked ? "Unblock sign-in" : "Block sign-in";
+    const locked = r.is_admin || r.user_id === S.me.id;      // the server refuses these for admins and yourself
+    $("blockForm").hidden = $("deleteGo").closest(".adm-danger").hidden = locked;
+    $("adminOnlyNote").hidden = !locked;
+    $("umCopyCount").textContent = r.copying ? `(${r.copying})` : "";
+    $("umNoteCount").textContent = r.notes ? `(${r.notes})` : "";
+
     if (!refresh) loadUserHistory(r);
+  }
+
+  // ---------- Copy trading and notes for the open user ----------
+  async function loadFollows(r) {
+    const { data, error } = await sb.rpc("admin_user_follows", { p_user: r.user_id });
+    if (!S.current || S.current.user_id !== r.user_id) return;
+    if (error) { $("umFollows").innerHTML = `<tr><td colspan="6" class="tr-empty muted">Couldn't load.</td></tr>`; return; }
+    S.follows = data || [];
+    $("umCopyCount").textContent = S.follows.length ? `(${S.follows.length})` : "";
+    $("umFollows").innerHTML = S.follows.length ? S.follows.map((f) => `
+      <tr data-trader="${esc(f.trader_id)}">
+        <td><strong>${esc(f.name)}</strong>${f.active ? "" : ' <span class="adm-tag warn">Paused</span>'}</td>
+        <td><form class="ct-row adm-alloc" data-alloc="${esc(f.trader_id)}"><input name="alloc" type="number" min="100" step="100" value="${Number(f.allocation)}" aria-label="Copy amount for ${esc(f.name)}" /><button type="submit" class="btn btn-ghost tr-close">Save</button></form></td>
+        <td>${day(f.since)}</td>
+        <td class="mono">${f.open_trades}${f.open_trades ? ` <span class="muted">(${usd(Number(f.open_margin))})</span>` : ""}</td>
+        <td class="mono ${cls(Number(f.closed_pnl))}">${usd(Number(f.closed_pnl), true)}</td>
+        <td class="adm-nowrap">
+          <button type="button" class="btn btn-ghost tr-close" data-stop="${esc(f.trader_id)}" data-close="0">Stop</button>
+          ${f.open_trades ? `<button type="button" class="btn btn-ghost tr-close" data-stop="${esc(f.trader_id)}" data-close="1">Stop and close trades</button>` : ""}
+        </td>
+      </tr>`).join("") : `<tr><td colspan="6" class="tr-empty muted">Not copying anyone.</td></tr>`;
+  }
+
+  async function loadNotes(r) {
+    const { data, error } = await sb.rpc("admin_list_notes", { p_user: r.user_id });
+    if (!S.current || S.current.user_id !== r.user_id) return;
+    if (error) { $("umNoteList").innerHTML = `<li class="muted">Couldn't load notes.</li>`; return; }
+    S.notes = data || [];
+    $("umNoteCount").textContent = S.notes.length ? `(${S.notes.length})` : "";
+    $("umNoteList").innerHTML = S.notes.length ? S.notes.map((n) => `
+      <li><p>${esc(n.body)}</p>
+        <span class="muted small">${esc(n.author_name)} · ${when(n.created_at)}
+          <button type="button" class="adm-link" data-delnote="${n.id}">Delete</button></span></li>`).join("")
+      : `<li class="muted small">No notes yet.</li>`;
+  }
+
+  async function loadUserActivity(r) {
+    const { data, error } = await sb.rpc("admin_activity", { p_user: r.user_id, p_limit: 100 });
+    if (!S.current || S.current.user_id !== r.user_id) return;
+    $("umActivity").innerHTML = error ? `<tr><td colspan="3" class="tr-empty muted">Couldn't load.</td></tr>`
+      : (data || []).length ? data.map((l) => `<tr><td>${when(l.at)}</td><td>${actWho(l)}</td><td>${esc(actText(l))}</td></tr>`).join("")
+      : `<tr><td colspan="3" class="tr-empty muted">No admin changes to this account yet.</td></tr>`;
+  }
+
+  // After an action on the open user: refresh the dashboard and that user's tabs.
+  async function afterUserChange() {
+    await reload();
+    if (S.current) loadNotes(S.current);
   }
 
   function renderUserLive() {
@@ -237,7 +485,7 @@
       body.innerHTML = rows.length ? rows.map((t) => `
         <tr data-id="${t.id}">
           <td>${when(t.opened_at)}</td>
-          <td><strong>${esc(t.symbol)}</strong><span class="tr-src">${t.source === "manual" ? "Own trade" : "Copy: " + esc(t.source)}</span></td>
+          <td><strong>${esc(t.symbol)}</strong><span class="tr-src">${t.source === "manual" ? "Own trade" : "Copy: " + esc(traderName(t.source))}</span></td>
           <td><span class="tr-side ${t.side === "buy" ? "buy" : "sell"}">${t.side === "buy" ? "BUY" : "SELL"}</span></td>
           <td class="mono">${usd(t.margin)}<span class="tr-src">${t.leverage}:1</span></td>
           <td class="mono">${px(t.entry)}</td>
@@ -255,7 +503,9 @@
   }
 
   async function loadUserHistory(r) {
-    $("umFunding").innerHTML = $("umTrades").innerHTML = $("umWithdrawals").innerHTML = `<tr><td colspan="6" class="tr-empty muted">Loading…</td></tr>`;
+    $("umFunding").innerHTML = $("umTrades").innerHTML = $("umWithdrawals").innerHTML = $("umFollows").innerHTML = $("umActivity").innerHTML = `<tr><td colspan="6" class="tr-empty muted">Loading…</td></tr>`;
+    $("umNoteList").innerHTML = `<li class="muted small">Loading…</li>`;
+    loadFollows(r); loadNotes(r); loadUserActivity(r);
     const [f, t, w] = await Promise.all([
       sb.rpc("admin_funding_history", { p_user: r.user_id, p_limit: 100 }),
       sb.from("practice_trades").select("symbol,side,margin,pnl,close_reason,closed_at").eq("user_id", r.user_id).eq("status", "closed").order("closed_at", { ascending: false }).limit(50),
@@ -419,6 +669,111 @@
       });
     });
 
+    // Account: profile, password reset, block, delete
+    $("profForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const r = S.current; if (!r) return;
+      const name = $("profName").value.trim(), email = $("profEmail").value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say("Enter a valid email address.");
+      if (email !== (r.email || "").toLowerCase() && !confirm(`Change ${r.email}'s sign-in email to ${email}?\n\nIt works straight away. They'll need to use the new email to sign in.`)) return;
+      busy($("profGo"), async () => {
+        const { error } = await sb.rpc("admin_set_profile", { p_user: r.user_id, p_name: name, p_email: email });
+        if (error) return say(errText(error));
+        await reload();
+        say("Profile saved.", "success");
+      });
+    });
+    $("resetGo").addEventListener("click", (e) => {
+      const r = S.current; if (!r) return;
+      if (!confirm(`Email a password reset link to ${r.email}?`)) return;
+      busy(e.currentTarget, async () => {
+        const { error } = await sb.auth.resetPasswordForEmail(r.email, { redirectTo: new URL("reset.html", location.href).href });
+        if (error) return say(/rate|seconds/i.test(error.message) ? "Too many emails just now. Wait a minute and try again." : errText(error));
+        await sb.rpc("admin_log_event", { p_user: r.user_id, p_action: "reset_link_sent" });
+        say(`Reset link sent to ${r.email}. It expires after an hour.`, "success");
+        loadUserActivity(r);
+      });
+    });
+    $("blockForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const r = S.current; if (!r) return;
+      const on = !r.blocked, reason = $("blockReason").value.trim() || null;
+      if (on && !confirm(`Block ${r.email} from signing in?\n\nThey're signed out everywhere within a minute. Their account, balance and trades are kept, and you can unblock them at any time.`)) return;
+      busy($("blockGo"), async () => {
+        const { error } = await sb.rpc("admin_set_blocked", { p_user: r.user_id, p_blocked: on, p_reason: reason });
+        if (error) return say(errText(error));
+        $("blockReason").value = "";
+        await reload();
+        say(on ? "Sign-in blocked. The user has been signed out." : "Sign-in unblocked. The user can sign in again.", "success");
+      });
+    });
+    $("deleteGo").addEventListener("click", (e) => {
+      const r = S.current; if (!r) return;
+      const typed = prompt(`Permanently delete ${r.display_name || r.email}'s account?\n\nTheir sign-in, profile, balance, trades, funding, copy trading, withdrawals and notes are all deleted. This can't be undone.\n\nType their email (${r.email}) to confirm:`);
+      if (typed == null) return;
+      if (typed.trim().toLowerCase() !== (r.email || "").toLowerCase()) return say("The email you typed doesn't match, so nothing was deleted.");
+      busy(e.currentTarget, async () => {
+        const { error } = await sb.rpc("admin_delete_user", { p_user: r.user_id, p_confirm_email: typed.trim() });
+        if (error) return say(errText(error));
+        $("userModal").close();
+        note(`${r.email}'s account was deleted.`);
+        await reload();
+      });
+    });
+
+    // Copy trading of the open user
+    $("umFollows").addEventListener("submit", (e) => {
+      const f = e.target.closest("form[data-alloc]"); if (!f) return;
+      e.preventDefault();
+      const r = S.current; if (!r) return;
+      const amt = parseFloat(f.elements.alloc.value);
+      if (!(amt >= 100 && amt <= 1000000)) return say("Enter an amount between $100 and $1,000,000.");
+      busy(f.querySelector("button"), async () => {
+        const { error } = await sb.rpc("admin_set_follow", { p_user: r.user_id, p_trader: f.dataset.alloc, p_allocation: amt });
+        if (error) return say(errText(error));
+        say(`Copy amount for ${traderName(f.dataset.alloc)} set to ${usd(amt)}. New copied trades use it.`, "success");
+        await afterUserChange();
+      });
+    });
+    $("umFollows").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-stop]"); if (!b) return;
+      const r = S.current; if (!r) return;
+      const close = b.dataset.close === "1", name = traderName(b.dataset.stop);
+      const f = S.follows.find((x) => x.trader_id === b.dataset.stop);
+      if (!confirm(close ? `Stop ${r.email} copying ${name} and close its ${f ? f.open_trades : ""} open trade(s) at current prices?`
+        : `Stop ${r.email} copying ${name}?${f && f.open_trades ? `\n\nIts ${f.open_trades} open trade(s) stay open until their stop loss / take profit or the user closes them.` : ""}`)) return;
+      busy(b, async () => {
+        const { data, error } = await sb.rpc("admin_stop_follow", { p_user: r.user_id, p_trader: b.dataset.stop, p_close: close });
+        if (error) return say(errText(error));
+        say(`Stopped copying ${name}${data ? `; closed ${data} trade${data === 1 ? "" : "s"}` : ""}.`, "success");
+        await afterUserChange();
+      });
+    });
+
+    // Notes
+    $("noteForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const r = S.current; if (!r) return;
+      const body = $("noteBody").value.trim();
+      if (!body) return say("Write something first.");
+      busy($("noteGo"), async () => {
+        const { error } = await sb.rpc("admin_add_note", { p_user: r.user_id, p_body: body });
+        if (error) return say(errText(error));
+        $("noteBody").value = ""; say("");
+        await afterUserChange();
+      });
+    });
+    $("umNoteList").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-delnote]"); if (!b || !confirm("Delete this note?")) return;
+      busy(b, async () => {
+        const { error } = await sb.rpc("admin_delete_note", { p_id: Number(b.dataset.delnote) });
+        if (error) return say(errText(error));
+        await afterUserChange();
+      });
+    });
+
+    $("actSearch").addEventListener("input", renderActivity);
+
     // Settings
     $("startForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -482,8 +837,8 @@
     try { await load(); }
     catch (e) { console.error(e); $("admLoading").hidden = false; $("admLoading").textContent = "Couldn't load the dashboard. " + errText(e); return; }
     $("admBody").hidden = false;
-    wire(); render(); startLive();
-    setInterval(() => { if (!document.hidden && !$("userModal").open) reload(); }, 30000);   // balances, new sign-ups
+    wire(); wireCopyTraders(); render(); startLive();
+    setInterval(() => { if (!document.hidden && !$("userModal").open && !$("ctModal").open) reload(); }, 30000);   // balances, new sign-ups
   }
   start();
 })();

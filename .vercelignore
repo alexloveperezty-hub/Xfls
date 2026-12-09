@@ -6,3 +6,4 @@ supabase/
 .vscode/
 .env*
 test-notices.md
+*README*.txt

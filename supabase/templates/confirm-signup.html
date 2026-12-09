@@ -1,22 +1,106 @@
 <!-- Supabase → Authentication → Emails → Templates → "Confirm signup"
      Subject: Confirm your Bullcrest Trade account
-     Link version (the site uses links). Editable only once custom SMTP (Brevo) is on.
-     Table layout + inline styles so it renders in Gmail, Outlook and Apple Mail. -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f4f8;padding:32px 12px;font-family:Arial,Helvetica,sans-serif">
-  <tr><td align="center">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border:1px solid #e4e8ec">
-      <tr><td style="background:#141d30;padding:22px 32px">
-        <span style="color:#ffffff;font-size:16px;font-weight:bold;letter-spacing:3px">BULLCREST</span><span style="color:#00b8ea;font-size:16px;letter-spacing:3px"> TRADE</span>
-      </td></tr>
-      <tr><td style="padding:32px;color:#141d30">
-        <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3">Confirm your email</h1>
-        <p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#3d4659">Welcome to Bullcrest Trade. Tap the button below to confirm your email and open your account.</p>
-        <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#00b8ea">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 28px;color:#ffffff;font-size:14px;font-weight:bold;letter-spacing:1px;text-decoration:none;text-transform:uppercase">Confirm email</a>
-        </td></tr></table>
-        <p style="margin:24px 0 0;font-size:13px;line-height:1.6;color:#5b6478">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#009fcc;word-break:break-all">{{ .ConfirmationURL }}</a></p>
-      </td></tr>
-      <tr><td style="padding:18px 32px;border-top:1px solid #e4e8ec;font-size:12px;line-height:1.6;color:#8a93a5">The link expires in 1 hour. If you didn't create an account, you can ignore this email.</td></tr>
-    </table>
-  </td></tr>
-</table>
+     Paste this whole file as the message body. Needs custom SMTP (Brevo), which is on.
+     Logo: https://bullcrest.us.com/email/crest.png (email/crest.png in the site repo).
+     Tables + inline styles so it renders in Gmail, Outlook, Apple Mail and Yahoo. -->
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light only">
+  <meta name="supported-color-schemes" content="light only">
+  <title>Confirm your Bullcrest Trade account</title>
+  <!--[if mso]><style>table,td,a,p,h1,span{font-family:Arial,Helvetica,sans-serif !important}</style><![endif]-->
+  <style>
+    @media (max-width: 600px) {
+      .bc-px { padding-left: 24px !important; padding-right: 24px !important; }
+      .bc-h1 { font-size: 24px !important; }
+      .bc-btn a { display: block !important; text-align: center !important; }
+    }
+    a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
+  </style>
+</head>
+<body style="margin:0;padding:0;background:#eef1f5;-webkit-text-size-adjust:100%">
+  <!-- Inbox preview text -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef1f5">One tap to confirm your email. Your 7&#8209;day free trial is ready.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef1f5">
+    <tr><td align="center" style="padding:40px 16px">
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;border:1px solid #dfe4ea">
+        <!-- Header -->
+        <tr><td class="bc-px" style="background:#141d30;padding:26px 40px">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td style="vertical-align:middle;padding-right:12px"><img src="https://bullcrest.us.com/email/crest.png" width="32" height="32" alt="" style="display:block;border:0"></td>
+            <td style="vertical-align:middle;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif;font-size:16px;letter-spacing:3px"><a href="https://bullcrest.us.com" style="text-decoration:none"><span style="color:#ffffff;font-weight:bold">BULLCREST</span><span style="color:#00b8ea"> TRADE</span></a></td>
+          </tr></table>
+        </td></tr>
+        <tr><td style="background:#00b8ea;height:4px;line-height:4px;font-size:0">&nbsp;</td></tr>
+
+        <!-- Body -->
+        <tr><td class="bc-px" style="padding:40px 40px 8px;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif;color:#0b1220">
+          <p style="margin:0 0 10px;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#009fcc">Welcome aboard</p>
+          <h1 class="bc-h1" style="margin:0 0 20px;font-size:28px;line-height:1.25;font-weight:bold;color:#0b1220">Confirm your email to get started</h1>
+          <p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:#3d4659">{{ if .Data.full_name }}Hi {{ .Data.full_name }},{{ else }}Hi there,{{ end }}</p>
+          <p style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#3d4659">Thanks for joining Bullcrest Trade. Confirm this is your email address and your account opens straight away, with your <strong style="color:#0b1220">7&#8209;day free trial</strong> ready to go.</p>
+
+          <!-- Button -->
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="bc-btn"><tr>
+            <td style="background:#00b8ea">
+              <!--[if mso]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ .ConfirmationURL }}" style="height:50px;v-text-anchor:middle;width:240px" stroke="f" fillcolor="#00b8ea"><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;letter-spacing:1px">CONFIRM MY EMAIL</center></v:rect><![endif]-->
+              <!--[if !mso]><!--><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 34px;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#ffffff;text-decoration:none">Confirm my email</a><!--<![endif]-->
+            </td>
+          </tr></table>
+          <p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#8a93a5">7&#8209;day free trial &nbsp;&middot;&nbsp; No card required</p>
+        </td></tr>
+
+        <!-- What's inside -->
+        <tr><td class="bc-px" style="padding:32px 40px 8px;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f5f7fa;border:1px solid #e4e8ec">
+            <tr><td style="padding:22px 24px 6px">
+              <p style="margin:0 0 16px;font-size:12px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#5b6478">What's waiting inside</p>
+            </td></tr>
+            <tr><td style="padding:0 24px">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td width="34" style="vertical-align:top;padding:0 0 16px;font-size:15px;font-weight:bold;color:#00b8ea">01</td>
+                  <td style="vertical-align:top;padding:0 0 16px;font-size:14px;line-height:1.55;color:#3d4659"><strong style="color:#0b1220;font-size:15px">Live trading signals</strong><br>Forex, crypto, metals and index setups, each with an entry, a stop loss and targets.</td>
+                </tr>
+                <tr>
+                  <td width="34" style="vertical-align:top;padding:0 0 16px;font-size:15px;font-weight:bold;color:#00b8ea">02</td>
+                  <td style="vertical-align:top;padding:0 0 16px;font-size:14px;line-height:1.55;color:#3d4659"><strong style="color:#0b1220;font-size:15px">A practice account</strong><br>Place trades with virtual funds and learn the platform with no money at risk.</td>
+                </tr>
+                <tr>
+                  <td width="34" style="vertical-align:top;padding:0 0 20px;font-size:15px;font-weight:bold;color:#00b8ea">03</td>
+                  <td style="vertical-align:top;padding:0 0 20px;font-size:14px;line-height:1.55;color:#3d4659"><strong style="color:#0b1220;font-size:15px">Copy trading</strong><br>Follow a ready-made strategy and watch each trade it places land in your account.</td>
+                </tr>
+              </table>
+            </td></tr>
+          </table>
+        </td></tr>
+
+        <!-- Fallback link -->
+        <tr><td class="bc-px" style="padding:24px 40px 32px;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif">
+          <p style="margin:0;font-size:13px;line-height:1.6;color:#5b6478">Button not working? Copy this link into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#009fcc;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+        </td></tr>
+
+        <!-- Card footer -->
+        <tr><td class="bc-px" style="padding:20px 40px;border-top:1px solid #e4e8ec;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#5b6478">
+          This link expires in 1 hour and works once. Didn't sign up? You can ignore this email and the account won't be activated.
+        </td></tr>
+      </table>
+
+      <!-- Below the card -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+        <tr><td align="center" style="padding:24px 24px 0;font-family:'IBM Plex Sans',Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;color:#8a93a5">
+          <a href="https://bullcrest.us.com" style="color:#5b6478;text-decoration:none;font-weight:bold;letter-spacing:1px">BULLCREST TRADE</a> &nbsp;&middot;&nbsp; <a href="https://bullcrest.us.com" style="color:#8a93a5;text-decoration:none">bullcrest.us.com</a><br>
+          This email was sent to {{ .Email }} because it was used to create an account.<br>
+          Trading involves risk. Only trade with money you can afford to lose.
+        </td></tr>
+      </table>
+
+    </td></tr>
+  </table>
+</body>
+</html>

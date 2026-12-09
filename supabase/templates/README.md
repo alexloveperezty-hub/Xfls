@@ -1,21 +1,21 @@
 # Auth email setup
 
 ## Current setup: links (not codes)
-Sign-up confirmation and password reset use **email links**. They are being moved from Supabase's built-in sender ("Supabase Auth") to **Brevo** SMTP, so emails come from Bullcrest Trade.
+Sign-up confirmation and password reset use **email links**, sent through **Brevo** SMTP from the bullcrest.us.com domain (custom SMTP switched on 9 Dec 2026).
 
 - Confirm link → `account.html` (signed in). Reset link → `reset.html` (set a new password).
-- Links are built from the page's own address (`emailRedirectTo` / `redirectTo` in `js/auth.js`), so the live site sends Vercel links and local testing sends localhost links.
-- Supabase → Authentication → URL Configuration must allow them:
-  - **Site URL:** `https://bullcrest-trade.vercel.app`
-  - **Redirect URLs:** `https://bullcrest-trade.vercel.app/**`, `http://localhost:8000/**`, `http://127.0.0.1:8000/**`
-- **When a custom domain is added:** change the Site URL to it and add `https://<domain>/**` to Redirect URLs. No code changes needed.
+- Links are built from the page's own address (`emailRedirectTo` / `redirectTo` in `js/auth.js`), so the live site sends bullcrest.us.com links and local testing sends localhost links.
+- Supabase → Authentication → URL Configuration:
+  - **Site URL:** `https://bullcrest.us.com`
+  - **Redirect URLs:** `https://bullcrest.us.com/**`, `https://bullcrest-trade.vercel.app/**`, `http://localhost:8000/**`, `http://127.0.0.1:8000/**`
 
 Built-in email limits: only a few emails per hour, may only deliver to members of the Supabase organization, and **email templates can't be edited on the free plan with the default sender**.
 
-## Brevo (custom SMTP): paused until a domain is connected
-Until then emails come from Supabase Auth with Supabase's default design, and the
-sign-up / reset screens tell users that sender is expected (`.mail-note`). When Brevo
-is on, remove or reword those notes in `register.html`, `forgot.html` and `js/auth.js`.
+## Brevo (custom SMTP): on
+Domain bullcrest.us.com is authenticated in Brevo (brevo-code TXT, DKIM CNAMEs
+brevo1/brevo2._domainkey, DMARC) via Namecheap DNS. The sign-up / reset screens
+(`.mail-note`) say the email comes from Bullcrest Trade.
+Setup steps, for reference:
 
 1. Brevo → Senders, Domains & Dedicated IPs: add and verify the sender (a domain with SPF/DKIM DNS records is best; a single verified address works to start).
 2. Brevo → SMTP & API → SMTP: copy the **SMTP login** and generate an **SMTP key**.

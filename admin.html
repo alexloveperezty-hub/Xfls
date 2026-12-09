@@ -129,6 +129,26 @@
         </div>
 
         <div class="acct-card tr-table-card">
+          <div class="adm-bar">
+            <h2>Copy traders (<span id="ctCount">0</span>)</h2>
+            <button type="button" class="btn btn-primary" id="ctNew">New copy trader</button>
+          </div>
+          <p class="muted small">The profiles users can copy on the trade page. Pick a name, picture, description and a trading pattern; the trades are generated automatically from the pattern. Paused traders aren't listed and place no new trades.</p>
+          <div class="adm-cts" id="ctList"></div>
+        </div>
+
+        <div class="acct-card tr-table-card">
+          <div class="adm-bar">
+            <h2>Admin activity</h2>
+            <input class="search" id="actSearch" type="search" placeholder="Filter by admin, user or action…" aria-label="Filter admin activity" />
+          </div>
+          <p class="muted small">Every change an admin makes: funding, plans, freezes, closed trades, blocks, deletions, notes, copy traders and admin access. Latest 200.</p>
+          <div class="tr-table-wrap adm-scroll adm-scroll-lg">
+            <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Admin</th><th>User</th><th>What</th></tr></thead><tbody id="actBody"></tbody></table>
+          </div>
+        </div>
+
+        <div class="acct-card tr-table-card">
           <h2>Recent funding</h2>
           <div class="tr-table-wrap">
             <table class="tr-table">
@@ -161,7 +181,10 @@
     <div class="tr-tabs adm-tabs" id="umTabs" role="tablist">
       <button type="button" role="tab" data-tab="umFunds" aria-selected="true">Funds</button>
       <button type="button" role="tab" data-tab="umPositions" aria-selected="false">Positions <span id="umPosCount"></span></button>
+      <button type="button" role="tab" data-tab="umCopy" aria-selected="false">Copy trading <span id="umCopyCount"></span></button>
       <button type="button" role="tab" data-tab="umAccess" aria-selected="false">Plan &amp; access</button>
+      <button type="button" role="tab" data-tab="umAccount" aria-selected="false">Account</button>
+      <button type="button" role="tab" data-tab="umNotes" aria-selected="false">Notes <span id="umNoteCount"></span></button>
       <button type="button" role="tab" data-tab="umHistory" aria-selected="false">History</button>
     </div>
     <p class="form-msg" id="umMsg" role="status" aria-live="polite"></p>
@@ -189,6 +212,54 @@
       <div class="tr-table-wrap adm-scroll">
         <table class="tr-table adm-compact"><thead><tr><th>Opened</th><th>Market</th><th>Side</th><th>Margin</th><th>Entry</th><th>Price</th><th>P&amp;L</th><th></th></tr></thead><tbody id="umOpen"></tbody></table>
       </div>
+    </section>
+
+    <section class="adm-pane" id="umCopy" hidden>
+      <p class="muted small">Copy traders this user follows. Changes reach their trade page within a few seconds. "Stop and close trades" closes that trader's open copied trades at the current server price.</p>
+      <div class="tr-table-wrap adm-scroll">
+        <table class="tr-table adm-compact"><thead><tr><th>Trader</th><th>Amount</th><th>Since</th><th>Open</th><th>Closed P&amp;L</th><th></th></tr></thead><tbody id="umFollows"></tbody></table>
+      </div>
+    </section>
+
+    <section class="adm-pane" id="umAccount" hidden>
+      <form id="profForm" class="adm-fund" novalidate>
+        <h3 class="adm-sub">Profile</h3>
+        <div class="tk-row">
+          <div class="field"><label for="profName">Name</label><input id="profName" type="text" maxlength="80" /></div>
+          <div class="field"><label for="profEmail">Sign-in email</label><input id="profEmail" type="email" maxlength="254" autocomplete="off" /></div>
+        </div>
+        <p class="field-hint">A new email works straight away, with no confirmation email. The user signs in with it and their current password.</p>
+        <button type="submit" class="btn btn-primary" id="profGo">Save profile</button>
+      </form>
+      <hr class="acct-rule" />
+      <div class="adm-fund">
+        <h3 class="adm-sub">Sign-in</h3>
+        <p class="small" id="signinNow"></p>
+        <div><button type="button" class="btn btn-ghost" id="resetGo">Send password reset link</button></div>
+      </div>
+      <hr class="acct-rule" />
+      <form id="blockForm" class="adm-fund" novalidate>
+        <h3 class="adm-sub">Block sign-in</h3>
+        <p class="small" id="blockNow"></p>
+        <div class="field" id="blockReasonField"><label for="blockReason">Reason (shown to the user)</label><input id="blockReason" type="text" maxlength="200" /></div>
+        <button type="submit" class="btn btn-ghost" id="blockGo">Block sign-in</button>
+      </form>
+      <hr class="acct-rule" />
+      <div class="adm-fund adm-danger">
+        <h3 class="adm-sub">Delete account</h3>
+        <p class="small">Permanently deletes this user's sign-in, profile, trades, funding, copy trading, withdrawals and notes. This can't be undone. The activity log keeps a record that it happened.</p>
+        <div><button type="button" class="btn btn-ghost tr-close adm-danger-btn" id="deleteGo">Delete account…</button></div>
+      </div>
+      <p class="muted small" id="adminOnlyNote" hidden>This user is an admin. Remove their admin access before blocking or deleting the account.</p>
+    </section>
+
+    <section class="adm-pane" id="umNotes" hidden>
+      <form id="noteForm" class="adm-fund" novalidate>
+        <div class="field"><label for="noteBody">Add a note <span class="muted">(only admins see notes)</span></label>
+          <textarea id="noteBody" rows="3" maxlength="2000" placeholder="e.g. Called on 3 Dec, interested in VIP"></textarea></div>
+        <button type="submit" class="btn btn-primary" id="noteGo">Add note</button>
+      </form>
+      <ul class="adm-notes" id="umNoteList"></ul>
     </section>
 
     <section class="adm-pane" id="umAccess" hidden>
@@ -225,6 +296,10 @@
     </section>
 
     <section class="adm-pane" id="umHistory" hidden>
+      <h3 class="adm-sub">Admin activity on this account</h3>
+      <div class="tr-table-wrap adm-scroll">
+        <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Admin</th><th>What</th></tr></thead><tbody id="umActivity"></tbody></table>
+      </div>
       <h3 class="adm-sub">Funding</h3>
       <div class="tr-table-wrap adm-scroll">
         <table class="tr-table adm-compact"><thead><tr><th>When</th><th>Type</th><th>Amount</th><th>Note</th><th>By</th></tr></thead><tbody id="umFunding"></tbody></table>
@@ -240,10 +315,58 @@
     </section>
   </dialog>
 
+  <dialog class="pay-modal adm-modal ct-modal" id="ctModal" aria-labelledby="ctTitle">
+    <form id="ctForm" novalidate>
+      <div class="adm-modal-head">
+        <div>
+          <span class="eyebrow">Copy trader</span>
+          <h2 id="ctTitle" class="adm-modal-title">New copy trader</h2>
+        </div>
+        <button type="button" class="btn btn-ghost tr-close" id="ctClose">Close</button>
+      </div>
+
+      <div class="ct-edit">
+        <div class="ct-pic">
+          <div class="ct-avatar ct-avatar-lg" id="ctPreview" aria-hidden="true">?</div>
+          <label class="btn btn-ghost tr-close" for="ctFile">Choose picture</label>
+          <input id="ctFile" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <button type="button" class="btn btn-ghost tr-close" id="ctNoPic" hidden>Remove picture</button>
+        </div>
+        <div class="ct-fields">
+          <div class="field">
+            <label for="ctName">Name</label>
+            <input id="ctName" type="text" maxlength="40" placeholder="e.g. Falcon FX" required />
+          </div>
+          <div class="field">
+            <label for="ctDesc">Description</label>
+            <input id="ctDesc" type="text" maxlength="200" />
+            <p class="field-hint">Left empty, the pattern's description is used.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ctPattern">Trading pattern</label>
+        <select id="ctPattern" class="pay-select"></select>
+      </div>
+      <dl class="ct-pattern" id="ctPatternInfo"></dl>
+      <p class="field-hint">Trades are simulated from this pattern: 50/50 buy or sell, no edge, with a stop loss and take profit on every trade. The track record on the card is generated and stays the same for this trader.</p>
+
+      <label class="ct-check"><input type="checkbox" id="ctActive" checked /> Listed on the trade page (untick to pause)</label>
+
+      <p class="form-msg" id="ctMsg" role="status" aria-live="polite"></p>
+      <div class="ct-actions">
+        <button type="submit" class="btn btn-primary" id="ctSave">Create copy trader</button>
+        <button type="button" class="btn btn-ghost tr-close" id="ctDelete" hidden>Delete</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/shell.js"></script>
+  <script src="js/copy-patterns.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

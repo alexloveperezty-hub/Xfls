@@ -32,6 +32,25 @@
     });
   }
 
+  // Blocked by an admin? Sign out on page load, and within a minute on pages left open.
+  // (The server already refuses new sign-ins and deleted the saved sessions; this ends
+  // the one still held in this browser.)
+  if (client) {
+    const checkBlocked = async () => {
+      try {
+        const { data: { session } } = await client.auth.getSession();
+        if (!session) return;
+        const { data } = await client.rpc("my_block_status");
+        if (data && data.blocked) {
+          await client.auth.signOut({ scope: "local" });
+          if (!/login\.html$/.test(location.pathname)) location.replace("login.html?blocked=1");
+        }
+      } catch (_) { /* network hiccup: try again next time */ }
+    };
+    checkBlocked();
+    setInterval(() => { if (!document.hidden) checkBlocked(); }, 60000);
+  }
+
   window.BT = Object.assign(window.BT || {}, {
     sb: client,
     configured: !!client,

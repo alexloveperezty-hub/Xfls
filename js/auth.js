@@ -113,8 +113,11 @@
     const nextPlan = new URLSearchParams(nextUrl("").split("?")[1] || "").get("plan");
     const regLink = document.querySelector('.auth-alt a[href="register.html"]');
     if (nextPlan && regLink) regLink.href = "register.html?plan=" + encodeURIComponent(nextPlan);
-    // Already signed in? Go straight on.
-    if (sb()) sb().auth.getSession().then(({ data }) => { if (data.session) location.replace(nextUrl()); });
+    const BLOCKED_MSG = "This account has been blocked, so you can't sign in. If you think this is a mistake, contact support.";
+    const wasBlocked = new URLSearchParams(location.search).get("blocked") === "1";
+    if (wasBlocked) say(login, BLOCKED_MSG);
+    // Already signed in? Go straight on. (Not after a block: that session is being signed out.)
+    else if (sb()) sb().auth.getSession().then(({ data }) => { if (data.session) location.replace(nextUrl()); });
 
     login.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -131,8 +134,10 @@
       const { error } = await sb().auth.signInWithPassword({ email, password: pw });
       busy(login, false);
       if (error) {
-        if (/confirm/i.test(error.message)) {
-          say(login, "Please confirm your email first. Check your inbox for the link from Supabase Auth, which runs our sign-in.");
+        if (/banned/i.test(error.message)) {
+          say(login, BLOCKED_MSG);
+        } else if (/confirm/i.test(error.message)) {
+          say(login, "Please confirm your email first. Check your inbox for the link from Bullcrest Trade.");
           const r = $("loginResend"); r.hidden = false; wireResend(r, email);
         } else {
           say(login, "Email or password is incorrect.");   // generic: don't reveal which emails exist

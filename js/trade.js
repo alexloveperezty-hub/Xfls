@@ -20,15 +20,10 @@
   const LEV = { forex: 30, metals: 20, indices: 20, energy: 10, crypto: 2 };          // retail-style caps
   const SPREAD = { forex: 0.00008, metals: 0.0002, indices: 0.0002, energy: 0.0004, crypto: 0.0008 };
   const STOP_OUT = 0.5;            // close everything when equity falls to 50% of margin in use
-  const TRADERS = [
-    { id: "atlas",     name: "Atlas FX",          style: "Intraday trades on forex majors",          cats: ["forex"],                     risk: 3, every: [45, 110], marginPct: 0.08, hold: [90, 400] },
-    { id: "northwind", name: "Northwind Swing",   style: "Longer holds on gold, silver and indices", cats: ["metals", "indices"],         risk: 4, every: [80, 180], marginPct: 0.10, hold: [240, 900] },
-    { id: "kestrel",   name: "Kestrel Crypto",    style: "Momentum trades on major coins",           cats: ["crypto"],                    risk: 6, every: [40, 100], marginPct: 0.15, hold: [90, 500] },
-    { id: "meridian",  name: "Meridian Macro",    style: "Diversified, few trades, small size",      cats: ["forex", "metals", "energy"], risk: 2, every: [120, 260], marginPct: 0.05, hold: [300, 1200] },
-    { id: "tidewater", name: "Tidewater Energy",  style: "Crude oil and natural gas",                cats: ["energy"],                    risk: 5, every: [70, 160], marginPct: 0.10, hold: [150, 600] },
-    { id: "orchid",    name: "Orchid Scalper",    style: "Quick in-and-out on forex and indices",    cats: ["forex", "indices"],          risk: 5, every: [25, 60],  marginPct: 0.06, hold: [40, 160] },
-  ];
-  const TRADER = Object.fromEntries(TRADERS.map((t) => [t.id, t]));
+  // Copy traders come from public.copy_traders (managed on admin.html). Each row names a
+  // pattern from js/copy-patterns.js, which supplies how it trades.
+  const C = window.BTCopy;
+  let TRADERS = [], TRADER = {};
 
   // ---------- Helpers ----------
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -44,20 +39,16 @@
   const exitPrice = (t) => { const i = M.BY[t.symbol]; return t.side === "buy" ? bid(i) : ask(i); };
   const pnlAt = (t, px) => t.margin * t.leverage * ((px - t.entry) / t.entry) * (t.side === "buy" ? 1 : -1);
 
-  // Stable pseudo-random numbers from a string (for each trader's simulated stats)
-  function seeded(str) {
-    let h = 2166136261;
-    for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-    return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  // Trader rows + their pattern's settings + simulated stats (stable per trader id).
+  async function loadTraders() {
+    const { data, error } = await sb.from("copy_traders").select("id,name,description,avatar,pattern,active,sort").order("sort");
+    if (error) throw error;
+    TRADERS = (data || []).map((row) => {
+      const p = C.get(row.pattern);
+      return { ...p, ...row, style: row.description || p.summary, ...C.stats(row.id, p.risk) };
+    });
+    TRADER = Object.fromEntries(TRADERS.map((t) => [t.id, t]));
   }
-  TRADERS.forEach((t) => {
-    const r = seeded(t.id);
-    t.ret = +((r() * 30 - 7) * (t.risk / 4)).toFixed(1);   // simulated 90-day return, can be negative
-    t.win = Math.round(44 + r() * 17);
-    t.dd = +(3 + r() * 6 * t.risk).toFixed(1);
-    t.trades = Math.round(40 + r() * 260);
-    t.copiers = Math.round(20 + r() * 900);
-  });
 
   // ---------- State ----------
   const S = { user: null, trades: [], follows: new Map(), sym: "EURUSD", side: "buy", filter: "all", busy: new Set(), nextCopy: {}, closeAt: {},
@@ -263,13 +254,14 @@
     if (S.frozen) return;                      // the server would refuse every copied trade
     const now = Date.now();
     S.follows.forEach((alloc, id) => {
-      const tr = TRADER[id]; if (!tr) return;
-      // give re-loaded copy trades an exit time
-      open().filter((t) => t.source === id && !S.closeAt[t.id]).forEach((t) => (S.closeAt[t.id] = now + rand(...tr.hold) * 1000));
+      const tr = TRADER[id];
+      // give re-loaded copy trades an exit time (also for paused or deleted traders, so they still close)
+      open().filter((t) => t.source === id && !S.closeAt[t.id]).forEach((t) => (S.closeAt[t.id] = now + rand(...(tr || C.get()).hold) * 1000));
+      if (!tr || !tr.active) return;           // paused by an admin: no new trades
       if (!S.nextCopy[id]) { S.nextCopy[id] = now + rand(5, 15) * 1000; return; }
       if (now < S.nextCopy[id]) return;
       S.nextCopy[id] = now + rand(...tr.every) * 1000;
-      if (open().filter((t) => t.source === id).length >= 3) return;
+      if (open().filter((t) => t.source === id).length >= C.MAX_OPEN) return;
 
       const cat = pick(tr.cats);
       const i = pick(M.INST.filter((x) => x.cat === cat));
@@ -392,15 +384,19 @@
   function renderTraders() {
     // Don't wipe an allocation the user is typing
     if (document.activeElement && document.activeElement.closest("#trTraders form")) return;
-    $("trTraders").innerHTML = TRADERS.map((t) => {
+    // Paused traders are only shown to people already copying them.
+    const list = TRADERS.filter((t) => t.active || S.follows.has(t.id));
+    if (!list.length) { $("trTraders").innerHTML = `<p class="muted">No copy traders are available right now.</p>`; return; }
+    $("trTraders").innerHTML = list.map((t) => {
       const alloc = S.follows.get(t.id);
       const mine = [...open(), ...closed()].filter((x) => x.source === t.id);
       const myPnl = mine.reduce((s, x) => s + (x.status === "open" ? pnlAt(x, exitPrice(x)) : x.pnl), 0);
+      const initials = esc(t.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase());
       return `
       <article class="acct-card ct${alloc ? " following" : ""}" data-trader="${t.id}">
         <div class="ct-head">
-          <div class="ct-avatar" aria-hidden="true">${t.name.split(" ").map((w) => w[0]).join("")}</div>
-          <div><h3>${t.name}</h3><p class="muted small">${t.style}</p></div>
+          ${t.avatar ? `<img class="ct-avatar ct-photo" src="${esc(t.avatar)}" alt="" />` : `<div class="ct-avatar" aria-hidden="true">${initials}</div>`}
+          <div><h3>${esc(t.name)}</h3><p class="muted small">${esc(t.style)}</p>${t.active ? "" : `<p class="small down">Paused: not placing new trades.</p>`}</div>
         </div>
         <div class="ct-stats">
           <div><span>90-day return</span><strong class="mono ${cls(t.ret)}">${t.ret > 0 ? "+" : ""}${t.ret}%</strong></div>
@@ -412,7 +408,7 @@
         ${alloc ? `
           <p class="ct-mine small">Copying with <strong>${usd(alloc)}</strong> · your result <strong class="mono ${cls(myPnl)}">${usd(myPnl, true)}</strong></p>
           <button type="button" class="btn btn-ghost btn-block" data-unfollow="${t.id}">Stop copying</button>`
-        : `
+        : !t.active ? "" : `
           <form class="ct-form" data-follow="${t.id}">
             <label class="small" for="alloc-${t.id}">Amount to allocate</label>
             <div class="ct-row"><input id="alloc-${t.id}" name="alloc" type="number" min="100" step="100" value="1000" inputmode="decimal" /><button type="submit" class="btn btn-primary">Copy</button></div>
@@ -552,7 +548,7 @@
       S.follows.set(id, alloc); S.nextCopy[id] = 0;
       if (document.activeElement) document.activeElement.blur();
       renderTraders(); broadcast();
-      note(`Now copying ${TRADER[id].name}. Their next trade will be copied into your trading account.`);
+      note(`Now copying ${srcLabel(id)}. Their next trade will be copied into your trading account.`);
     });
     $("trTraders").addEventListener("click", async (e) => {
       const b = e.target.closest("button[data-unfollow]"); if (!b) return;
@@ -562,7 +558,7 @@
       S.follows.delete(id); delete S.nextCopy[id];
       await Promise.all(open().filter((t) => t.source === id).map((t) => closeTrade(t, "stop_copy")));
       renderTraders(); broadcast();
-      note(`Stopped copying ${TRADER[id].name}. Their open trades were closed.`);
+      note(`Stopped copying ${srcLabel(id)}. Their open trades were closed.`);
     });
   }
 
@@ -573,7 +569,7 @@
     if (!session) { location.replace("login.html?next=trade.html"); return; }
     S.user = session.user;
     try {
-      const [, , nets, mgr] = await Promise.all([load(), pollQuotes(),
+      const [, , , nets, mgr] = await Promise.all([load(), loadTraders(), pollQuotes(),
         sb.from("withdrawal_networks").select("*").order("sort"), sb.rpc("my_account_manager")]);
       S.networks = nets.data || [];
       const m = Array.isArray(mgr.data) ? mgr.data[0] : mgr.data;
@@ -587,6 +583,10 @@
     setInterval(() => {
       if (!$("tabCopy").hidden) renderTraders();
     }, 5000);   // refresh "your result" on trader cards
+    setInterval(async () => {                                  // pick up traders an admin added, edited or paused
+      if (document.hidden) return;
+      try { await loadTraders(); if (!$("tabCopy").hidden) renderTraders(); } catch (e) { console.error(e); }
+    }, 60000);
   }
   start();
 })();
