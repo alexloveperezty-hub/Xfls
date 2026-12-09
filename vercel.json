@@ -1,6 +1,12 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.bullcrest.us.com" }],
+      "destination": "https://bullcrest.us.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "www.bullcrest.us.com" }],
       "destination": "https://bullcrest.us.com/:path*",
